@@ -6,7 +6,7 @@ A personal collection of custom **Layouts**, **Mods**, and **config** for [Herdr
 
 | Package | Type | Description |
 |---|---|---|
-| [`plugins/studio/`](./plugins/studio) | Layout | **Herdr Studio** — Project-scoped Spaces with Git worktree grouping, T3 Code–style project switcher, smart cross-project active Agents inbox with one-click Return anchor, and floating rounded tabs. |
+| [`plugins/studio/`](./plugins/studio) | Layout | **Herdr Studio** — Project-scoped Spaces with Git worktree grouping, T3 Code–style project switcher (pinned + recently used first), smart cross-project active Agents inbox with one-click Return anchor, and floating rounded tabs. |
 | [`plugins/auto-title/`](./plugins/auto-title) | Layout | **Herdr (Auto Title)** — Drop-in clone of Herdr's default `main` layout (`main-auto-title`, `sheet-side-auto`, `sheet-tabs-auto`) with OSC 7501 `report.msg` live title fallback for agents whose OSC title stays generic (e.g. `agy`). |
 | [`plugins/prefix/`](./plugins/prefix) | Mod | **Prefix** — The herdr TUI's prefix mode for the app: press `Ctrl+B`, then one key, to focus, swap, split, close, and zoom panes, switch and rename tabs and Spaces, or open the picker, Settings, and the keys dialog. Includes [`plugins/prefix/keys.json`](./plugins/prefix/keys.json). |
 | [`config/`](./config) | Config | Personal `settings.json` defaults (dark appearance, `Iosevka Nerd Font Propo` 14pt, zoom `1.1`, sounds off, and per-layout Look options). |

@@ -14,6 +14,7 @@ import {
   shared,
   spaces,
 } from "herdr";
+import { sortProjects } from "./projectOrder.js";
 
 export const PROJECT_FILTER_KEY = "studio.projectFilter";
 export const PROJECT_REGISTRY_KEY = "studio.projects";
@@ -21,6 +22,7 @@ export const SPACE_PROJECT_KEY = "studio.spaceProject";
 export const RETURN_TO_KEY = "studio.returnTo";
 export const PICKER_STATE_KEY = "studio.picker";
 export const LAST_SPACE_KEY = "studio.lastSpaceByProject";
+export const LAST_PROJECT_AT_KEY = "studio.lastProjectAt";
 
 const EMOJI =
   /^(?:[#*0-9]\uFE0F?\u20E3|\p{Regional_Indicator}{2}|(?:\p{Emoji_Presentation}|(?=[\u{1F000}-\u{1FFFF}])\p{Extended_Pictographic}|\p{Extended_Pictographic}(?=\uFE0F)|\p{Emoji_Modifier_Base}(?=\p{Emoji_Modifier}))\uFE0F?[\p{Emoji_Modifier}\u{E0020}-\u{E007F}]*(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)(?![\p{Grapheme_Extend}\p{Emoji_Modifier}\u200D])/u;
@@ -246,6 +248,29 @@ export function rememberProjectSpace(projectKey, spaceId) {
   setShared(LAST_SPACE_KEY, { ...prev, [projectKey]: spaceId });
 }
 
+// project key -> when it was last used; drives the switcher's most-recently-used order.
+export function getLastProjectAt() {
+  const raw = shared(LAST_PROJECT_AT_KEY);
+  return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+}
+
+export function touchProject(projectKey) {
+  if (!projectKey) return;
+  const prev = getLastProjectAt();
+  // Always newer than every recorded stamp, even if the clock went backwards or two
+  // switches share a millisecond: only the order matters, never the absolute value.
+  const at = Math.max(Date.now(), ...Object.values(prev).map(Number).filter(Number.isFinite)) + 1;
+  setShared(LAST_PROJECT_AT_KEY, { ...prev, [projectKey]: at });
+}
+
+export function forgetProject(projectKey) {
+  const prev = getLastProjectAt();
+  if (!projectKey || !Object.hasOwn(prev, projectKey)) return;
+  const next = { ...prev };
+  delete next[projectKey];
+  setShared(LAST_PROJECT_AT_KEY, next);
+}
+
 export function getReturnTo() {
   const raw = shared(RETURN_TO_KEY);
   return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : null;
@@ -290,6 +315,7 @@ export function jumpToCrossProjectAgent(agent, targetProject) {
       });
     }
     setShared(PROJECT_FILTER_KEY, targetKey);
+    touchProject(targetKey);
   }
   run("pane.focus", { pane: agent.pane });
 }
@@ -299,6 +325,7 @@ export function returnToPrevious() {
   if (!ret) return;
   setReturnTo(null);
   setShared(PROJECT_FILTER_KEY, ret.filterKey ?? null);
+  if (ret.filterKey) touchProject(ret.filterKey);
   const allPanes = panes();
   if (ret.pane && allPanes.some(p => p.pane === ret.pane)) {
     run("pane.focus", { pane: ret.pane });
@@ -414,13 +441,7 @@ export function buildProjectsList(spaceProjectMap = getSpaceProjectMap(), allSpa
   }
 
   const list = [...map.values()].filter(p => p.spaceCount > 0 || p.added || p.pinned);
-  list.sort(
-    (a, b) =>
-      Number(b.pinned) - Number(a.pinned) ||
-      Number(b.spaceCount > 0) - Number(a.spaceCount > 0) ||
-      a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
-  );
-  return list;
+  return sortProjects(list, getLastProjectAt());
 }
 
 export function selectProjectFilter(projectKey, { autoSwitch = true, spaceProjectMap = getSpaceProjectMap() } = {}) {
@@ -431,6 +452,7 @@ export function selectProjectFilter(projectKey, { autoSwitch = true, spaceProjec
     rememberProjectSpace(spaceProjectMap[active.id].key, active.id);
   }
   setShared(PROJECT_FILTER_KEY, next);
+  if (next) touchProject(next);
   const ret = getReturnTo();
   if (ret && (next === null || next === ret.filterKey)) setReturnTo(null);
   if (!next || !autoSwitch) return;
@@ -588,6 +610,7 @@ export class ProjectPicker {
         delete reg[project.key];
       }
     });
+    if (project.spaceCount === 0) forgetProject(project.key);
     if (activeFilter === project.key && project.spaceCount === 0) {
       setShared(PROJECT_FILTER_KEY, null);
     }

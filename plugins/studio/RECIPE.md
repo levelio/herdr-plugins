@@ -30,6 +30,7 @@ A multi-project terminal workspace layout for Herdr with a T3 Code–inspired pr
   - Keyboard navigation: type to filter, `↑`/`↓` to move, `Enter` to select, `Esc` to close.
   - **Add project** opens the native folder picker (`pickFolder`), detects Git common-dir so main checkouts and all worktrees share one project key, and persists in `shared("studio.projects")`.
   - Hovering a project row reveals **Pin** (left of the right-aligned space count column) and **Remove** (`×`) for manually-added projects with `0` open spaces.
+  - **Order:** pinned first, then most recently used. Projects with no usage stamp yet sit below those in alphabetical order. Usage is stamped in `shared("studio.lastProjectAt")` whenever the active Space lands in a project, and when a project is picked in the switcher, jumped to from the Agents inbox, or returned to.
 - **Last-space memory:** Switching between projects automatically restores the last active space (including worktrees) you were working in for each project, persisted in `shared("studio.lastSpaceByProject")`.
 - **Cross-project jump & return loop:** Clicking an agent belonging to another project switches the project filter to that project, focuses its pane, and records your home project & pane in `shared("studio.returnTo")`. Consecutive jumps (`A → B → C`) preserve `A` as the return anchor. Click the **Back to `A`** bar (or run `Return to previous project` / `studio-side.return-back`) to restore both project filter and exact pane.
 - **Layout options (`Settings > Look`):** `Pane gaps` (`Off`/`4`/`8`/`12`), `Show Files button`, `Sidebar toggle button`, `Sidebar button` (`Fold to rail`/`Hide`), `Space marks` (`Color`/`Letter`), `Agents scope` (`Smart`/`Active project`/`All projects`), and `Helpers` (`Show`/`Folded`).
@@ -41,11 +42,11 @@ A multi-project terminal workspace layout for Herdr with a T3 Code–inspired pr
   - `sidebar` (`column`, `280px`): `sidebar-top` (`studio-side`, `{ part: "top" }`), `sidebar-lists` (`spaces` weight `1.15` + `agents` weight `0.85`), `sidebar-footer` (`studio-side`, `{ part: "foot" }`)
   - `work` (`column`): `tabs` (`studio-tabs`, `46px`), `work-body` (`sheet-left-margin`, `sheet` containing `main` tab block with `sheet-pane` header and collapsible `panel` stack for `files` / `changes`, `sheet-right-margin`), `work-bottom` (`8px`)
 - **Custom mods:**
-  - `mods/studio-side/` (`main.js`, `projects.js`, `spaces.js`, `agents.js`, `menus.js`, `sidebar.js`, `icons/{folder,folder-plus,compose}.svg`)
+  - `mods/studio-side/` (`main.js`, `projects.js`, `projectOrder.js`, `spaces.js`, `agents.js`, `menus.js`, `sidebar.js`, `icons/{folder,folder-plus,compose}.svg`)
   - `mods/studio-tabs/` (`main.js`, `sidebar.js`, `foot-{left,right}.svg`)
 - **Shipped mods & assets reused:** `sheet-pane`, `worktree`, `new-menu`, `menu`, `agents` (sort menu), `machine-add`, `files`, `changes`, and icons under `mods/workspace-chrome/`, `mods/pane/`, `mods/tabs/`, `mods/files/`, `mods/changes/`.
 - **Herdr APIs & commands:** `spaces()`, `panes()`, `agents()`, `terminals()`, `focused()`, `machines()`, `layout()`, `layoutOptions()`, `theme()`, `settings()`, `updates()`, `window()`, `shared()`/`setShared()`, `openOverlay()`/`closeOverlay()`, `pickFolder()`, `watchFolder()`, `exec("git", ...)`, `hc(["machine", "ls", "--json"])`, `hc(["label", ...])`, `nextCommand()`, `setAgentOrder()`, plus commands `space.new`, `space.select`, `space.move`, `space.rename`, `space.close`, `tab.select`, `tab.move`, `tab.rename`, `tab.close`, `tab.next`, `tab.prev`, `pane.focus`, `layout.show`, `layout.hide`, `layout.resize`, `layout.select`, `app.settings`, `mod.open`, `window.minimize`, `window.maximize`, `window.close`.
-- **Shared state keys:** `studio.projectFilter`, `studio.projects`, `studio.spaceProject`, `studio.lastSpaceByProject`, `studio.returnTo`, `studio.picker`, `studio.winH`, plus Herdr's `space.colors`, `agents.sort`, `workspace.panels`, and `sidebar.width`.
+- **Shared state keys:** `studio.projectFilter`, `studio.projects`, `studio.spaceProject`, `studio.lastSpaceByProject`, `studio.lastProjectAt`, `studio.returnTo`, `studio.picker`, `studio.winH`, plus Herdr's `space.colors`, `agents.sort`, `workspace.panels`, and `sidebar.width`.
 
 ## Watch out
 
@@ -60,4 +61,5 @@ A multi-project terminal workspace layout for Herdr with a T3 Code–inspired pr
 - `herdr-app check plugins/studio/mods/studio-side` and `herdr-app check plugins/studio/mods/studio-tabs` both pass with exit code `0`.
 - `herdr-app do layout.switch --name studio` succeeds and `herdr-app status` reports `"layout": "studio"` and `"errors": []`.
 - Clicking the top project switcher toggles the picker popup open and closed; selecting a project filters Spaces into flush-left 2-line cards and restores the last active space for that project.
+- The project picker lists pinned projects first and otherwise the most recently used project on top: picking a project (or switching to a Space in another project, then reopening the picker) moves it above the other unpinned projects.
 - Clicking a `Working` / `Done` / `Needs you` agent from another project switches to that project, focuses its pane, and displays the `Back to <project>` bar that returns both project filter and exact pane on click.

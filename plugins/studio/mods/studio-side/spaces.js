@@ -28,6 +28,7 @@ import {
   resolveProjectForSpace,
   selectProjectFilter,
   tildePath,
+  touchProject,
 } from "./projects.js";
 
 export function place(s, ps) {
@@ -151,6 +152,7 @@ export class SpaceList {
     this.pressed = null;
     this.over = null;
     this.activeAt = -1;
+    this.lastActive = null;
     this.machines = [];
     this.machinesLoaded = false;
     this.spaceProjectMap = {};
@@ -416,7 +418,8 @@ export class SpaceList {
   }
 
   // Always orders ALL spaces first (so space.move indices remain globally consistent),
-  // publishes space -> project mappings, and remembers the last active space per project.
+  // publishes space -> project mappings, remembers the last active space per project,
+  // and marks the active space's project as most recently used.
   ordered(sp, ms) {
     const { locations } = spaceLocations(sp, panes());
     const now = Date.now();
@@ -441,6 +444,11 @@ export class SpaceList {
       const activeItem = list.find(r => r.w.active);
       if (activeItem && locations[activeItem.i].key in this.git && activeItem.proj?.key) {
         rememberProjectSpace(activeItem.proj.key, activeItem.w.id);
+        const last = this.lastActive;
+        if (!last || last.space !== activeItem.w.id || last.project !== activeItem.proj.key) {
+          this.lastActive = { space: activeItem.w.id, project: activeItem.proj.key };
+          touchProject(activeItem.proj.key);
+        }
       }
     }
 
