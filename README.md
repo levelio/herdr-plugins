@@ -11,9 +11,51 @@ A personal collection of custom **Layouts**, **Mods**, and **config** for [Herdr
 | [`prefix/`](./prefix) | Mod | **Prefix** — The herdr TUI's prefix mode for the app: press `Ctrl+B`, then one key, to focus, swap, split, close, and zoom panes, switch and rename tabs and Spaces, or open the picker, Settings, and the keys dialog. Includes [`prefix/keys.json`](./prefix/keys.json). |
 | [`config/`](./config) | Config | Personal `settings.json` defaults (dark appearance, `Iosevka Nerd Font Propo` 14pt, zoom `1.1`, sounds off, and per-layout Look options). |
 
+## Prerequisites
+
+Before running `./scripts/restore.sh` on a fresh machine, make sure the following are installed:
+
+### 1. Herdr App (`>= 0.1.21`) & `herdr-core` (`hc`)
+- Install [Herdr](https://herdr.dev) and **launch Herdr App at least once** before restoring.
+  - First launch initializes `~/.config/herdr-app/` with the shipped mods (`workspace-chrome`, `sheet-pane`, `sheet-tabs`, `files`, `changes`, `picker`, `worktree`, `new-menu`, `menu`, `agents`, `machine-add`) that `studio`, `auto-title`, and `prefix` depend on.
+  - First launch generates your OS-specific default `~/.config/herdr-app/keys.json` (`Cmd` shortcuts on macOS vs `Ctrl+Shift` on Linux/Windows) so `restore.sh` can safely merge `Ctrl+B` without overwriting defaults.
+  - On macOS, first launch also links `~/.local/bin/herdr-app` (ensure `~/.local/bin` is in your `PATH`).
+- `hc` (`herdr-core`) is required for agent pinning (`hc label`) and remote machine switching (`hc machine ls`).
+
+### 2. Font: `Iosevka Nerd Font Propo`
+[`config/settings.json`](./config/settings.json) sets both `font` and `ui_font` to `Iosevka Nerd Font Propo`. Install it first (otherwise `restore.sh` will automatically skip writing `font`/`ui_font` to prevent broken rendering, and remind you to re-run after installing):
+
+- **macOS (Homebrew):**
+  ```bash
+  brew install --cask font-iosevka-nerd-font
+  ```
+  *(Or pass `./scripts/restore.sh --install-font` on macOS to install it automatically.)*
+- **Arch Linux:**
+  ```bash
+  sudo pacman -S ttf-iosevka-nerd
+  ```
+- **Debian / Ubuntu / other Linux:**
+  ```bash
+  mkdir -p ~/.local/share/fonts/IosevkaNerdFont
+  curl -fLo /tmp/Iosevka.tar.xz https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Iosevka.tar.xz
+  tar -xf /tmp/Iosevka.tar.xz -C ~/.local/share/fonts/IosevkaNerdFont
+  rm /tmp/Iosevka.tar.xz
+  fc-cache -fv
+  ```
+- **Windows (Scoop):**
+  ```powershell
+  scoop bucket add nerd-fonts
+  scoop install Iosevka-NF
+  ```
+
+### 3. CLI Tools
+- **Git `>= 2.31`**: `studio` and `auto-title` run `git rev-parse --path-format=absolute` for project & worktree grouping (macOS Xcode CLT / Homebrew Git and modern Linux distros satisfy this; older Ubuntu 20.04 Git 2.25 does not).
+- **Python 3 (`python3`)**: used by `scripts/install.sh` and `scripts/restore.sh` for lossless JSON deep-merging of `keys.json` and `settings.json`.
+- **Bash**: scripts run natively on macOS/Linux; on Windows use Git Bash or WSL with `HERDR_APP_HOME` pointed at your Herdr config directory.
+
 ## Quick Restore on a New Machine
 
-1. Install and launch **Herdr App** once so it initializes `~/.config/herdr-app/keys.json` with your OS default shortcuts.
+1. Install **Herdr App**, **Iosevka Nerd Font**, and **launch Herdr App once**.
 2. Clone this repo and run the one-command restore script:
 
 ```bash
@@ -23,19 +65,29 @@ cd herdr-plugins
 ```
 
 What `./scripts/restore.sh` does:
+- Checks prerequisites (`Iosevka Nerd Font Propo`, `git >= 2.31`, Herdr first-run state, `herdr-app` / `hc`).
 - Copies all custom layouts and mods (`studio`, `auto-title`, `prefix`) into `~/.config/herdr-app`.
 - Merges package keybindings (`Ctrl+B` → `mod.open:prefix` in `global` & `terminal`) into `~/.config/herdr-app/keys.json` without overwriting your OS defaults.
-- Deep-merges [`config/settings.json`](./config/settings.json) into `~/.config/herdr-app/settings.json` while preserving machine-specific keys (`core`, `wsl`, `worktrees`).
+- Deep-merges [`config/settings.json`](./config/settings.json) into `~/.config/herdr-app/settings.json` while preserving machine-specific keys (`core`, `wsl`, `worktrees`). If `Iosevka Nerd Font Propo` is not installed yet, `font` and `ui_font` are safely omitted until you install the font and re-run.
 - Switches the running Herdr window to the `studio` layout (or prints the switch command if Herdr isn't open).
 
 Useful flags:
 ```bash
-./scripts/restore.sh --link                  # symlink packages for live editing
-./scripts/restore.sh --no-settings           # install plugins + keys only
-./scripts/restore.sh --layout main-auto-title # switch to main-auto-title instead of studio
+./scripts/restore.sh --install-font            # macOS: auto-install Iosevka Nerd Font via Homebrew if missing
+./scripts/restore.sh --link                    # symlink packages for live editing
+./scripts/restore.sh --no-settings             # install plugins + keys only
+./scripts/restore.sh --no-keys                 # skip merging Ctrl+B into keys.json
+./scripts/restore.sh --force-font              # write font/ui_font even if font detection fails
+./scripts/restore.sh --layout main-auto-title  # switch to main-auto-title instead of studio
 ```
 
-> **Font note:** `config/settings.json` uses `Iosevka Nerd Font Propo`. Install it on your machine (e.g. `brew install --cask font-iosevka-nerd-font` on macOS) or change the font in Herdr Settings.
+## Notes & Gotchas
+
+- **`Ctrl+B` vs `tmux`:** `prefix/keys.json` binds `ctrl-b` in both `global` and `terminal` sections so it works even when a terminal pane is focused. If you use `tmux` inside Herdr with its default `Ctrl+B` prefix, pass `--no-keys` or rebind one of them.
+- **Machine-local state is intentionally not synced:**
+  - `studio` pinned/added project folders (`shared.json` → `studio.projects`) contain local paths; on a new machine, open Spaces in your project directories or click `+ Add project` in the project switcher.
+  - `herdr-anywhere` (`add-phone` mod + `cmd-shift-m`) is machine-specific; run `herdr-anywhere install-dialog` on the new machine if you pair a phone.
+  - `settings.json` fields like `worktrees.directory`, `core`, and `wsl` are preserved untouched during deep-merge.
 
 ## Selective Install
 
