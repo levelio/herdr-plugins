@@ -37,6 +37,7 @@ A lightweight drop-in clone of Herdr's default `main` layout that automatically 
 
 ## Done when
 
+- `npm run lint` and `npm run format:check` pass from the repository root.
 - `herdr-app check plugins/auto-title/mods/sheet-side-auto` and `herdr-app check plugins/auto-title/mods/sheet-tabs-auto` both pass with exit code `0`.
 - `herdr-app do layout.switch --name main-auto-title` succeeds and `herdr-app status` reports `"layout": "main-auto-title"` with `"errors": []`.
 - Running an agent that emits OSC 7501 `report.msg` updates both the tab title and the Agents sidebar row automatically.

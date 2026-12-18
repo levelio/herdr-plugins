@@ -40,6 +40,7 @@ The herdr TUI's prefix mode, for the Herdr app. Press `Ctrl+B`, then one key, to
 
 ## Done when
 
+- `npm run lint` and `npm run format:check` pass from the repository root.
 - `herdr-app check plugins/prefix/mods/prefix` passes with exit code `0`.
 - With `ctrl-b` bound in both sections of `keys.json`, `Ctrl+B` opens the popup with its three columns; `Ctrl+B` or `Esc` closes it.
 - `Ctrl+B` then `v` splits the focused pane to the right and the popup is gone.

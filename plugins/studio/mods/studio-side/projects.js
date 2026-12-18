@@ -1,6 +1,19 @@
 import { div, svg } from "gpui-kit";
 import { h_flex, v_flex, InputState, Input, ScrollHandle } from "gpui-base";
-import { agents, closeOverlay, exec, focused, home, panes, pickFolder, props, run, setShared, shared, spaces } from "herdr";
+import {
+  agents,
+  closeOverlay,
+  exec,
+  focused,
+  home,
+  panes,
+  pickFolder,
+  props,
+  run,
+  setShared,
+  shared,
+  spaces,
+} from "herdr";
 
 export const PROJECT_FILTER_KEY = "studio.projectFilter";
 export const PROJECT_REGISTRY_KEY = "studio.projects";
@@ -9,17 +22,82 @@ export const RETURN_TO_KEY = "studio.returnTo";
 export const PICKER_STATE_KEY = "studio.picker";
 export const LAST_SPACE_KEY = "studio.lastSpaceByProject";
 
-const EMOJI = /^(?:[#*0-9]\uFE0F?\u20E3|\p{Regional_Indicator}{2}|(?:\p{Emoji_Presentation}|(?=[\u{1F000}-\u{1FFFF}])\p{Extended_Pictographic}|\p{Extended_Pictographic}(?=\uFE0F)|\p{Emoji_Modifier_Base}(?=\p{Emoji_Modifier}))\uFE0F?[\p{Emoji_Modifier}\u{E0020}-\u{E007F}]*(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)(?![\p{Grapheme_Extend}\p{Emoji_Modifier}\u200D])/u;
+const EMOJI =
+  /^(?:[#*0-9]\uFE0F?\u20E3|\p{Regional_Indicator}{2}|(?:\p{Emoji_Presentation}|(?=[\u{1F000}-\u{1FFFF}])\p{Extended_Pictographic}|\p{Extended_Pictographic}(?=\uFE0F)|\p{Emoji_Modifier_Base}(?=\p{Emoji_Modifier}))\uFE0F?[\p{Emoji_Modifier}\u{E0020}-\u{E007F}]*(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)(?![\p{Grapheme_Extend}\p{Emoji_Modifier}\u200D])/u;
 
 export const PROJECT_COLORS = [
-  { id: "blue",    name: "Blue",    hex: "#3b82f6", darkBg: "#172b4d", darkFg: "#60a5fa", lightBg: "#dbeafe", lightFg: "#1d4ed8" },
-  { id: "indigo",  name: "Indigo",  hex: "#6366f1", darkBg: "#23224f", darkFg: "#818cf8", lightBg: "#e0e7ff", lightFg: "#4338ca" },
-  { id: "emerald", name: "Emerald", hex: "#10b981", darkBg: "#12352a", darkFg: "#34d399", lightBg: "#d1fae5", lightFg: "#047857" },
-  { id: "amber",   name: "Amber",   hex: "#f59e0b", darkBg: "#3b2a12", darkFg: "#fbbf24", lightBg: "#fef3c7", lightFg: "#b45309" },
-  { id: "rose",    name: "Rose",    hex: "#f43f5e", darkBg: "#3d1825", darkFg: "#fb7185", lightBg: "#ffe4e6", lightFg: "#be123c" },
-  { id: "cyan",    name: "Cyan",    hex: "#06b6d4", darkBg: "#11333d", darkFg: "#22d3ee", lightBg: "#cffafe", lightFg: "#0e7490" },
-  { id: "violet",  name: "Violet",  hex: "#8b5cf6", darkBg: "#2c1d4a", darkFg: "#a78bfa", lightBg: "#ede9fe", lightFg: "#6d28d9" },
-  { id: "teal",    name: "Teal",    hex: "#14b8a6", darkBg: "#113633", darkFg: "#2dd4bf", lightBg: "#ccfbf1", lightFg: "#0f766e" },
+  {
+    id: "blue",
+    name: "Blue",
+    hex: "#3b82f6",
+    darkBg: "#172b4d",
+    darkFg: "#60a5fa",
+    lightBg: "#dbeafe",
+    lightFg: "#1d4ed8",
+  },
+  {
+    id: "indigo",
+    name: "Indigo",
+    hex: "#6366f1",
+    darkBg: "#23224f",
+    darkFg: "#818cf8",
+    lightBg: "#e0e7ff",
+    lightFg: "#4338ca",
+  },
+  {
+    id: "emerald",
+    name: "Emerald",
+    hex: "#10b981",
+    darkBg: "#12352a",
+    darkFg: "#34d399",
+    lightBg: "#d1fae5",
+    lightFg: "#047857",
+  },
+  {
+    id: "amber",
+    name: "Amber",
+    hex: "#f59e0b",
+    darkBg: "#3b2a12",
+    darkFg: "#fbbf24",
+    lightBg: "#fef3c7",
+    lightFg: "#b45309",
+  },
+  {
+    id: "rose",
+    name: "Rose",
+    hex: "#f43f5e",
+    darkBg: "#3d1825",
+    darkFg: "#fb7185",
+    lightBg: "#ffe4e6",
+    lightFg: "#be123c",
+  },
+  {
+    id: "cyan",
+    name: "Cyan",
+    hex: "#06b6d4",
+    darkBg: "#11333d",
+    darkFg: "#22d3ee",
+    lightBg: "#cffafe",
+    lightFg: "#0e7490",
+  },
+  {
+    id: "violet",
+    name: "Violet",
+    hex: "#8b5cf6",
+    darkBg: "#2c1d4a",
+    darkFg: "#a78bfa",
+    lightBg: "#ede9fe",
+    lightFg: "#6d28d9",
+  },
+  {
+    id: "teal",
+    name: "Teal",
+    hex: "#14b8a6",
+    darkBg: "#113633",
+    darkFg: "#2dd4bf",
+    lightBg: "#ccfbf1",
+    lightFg: "#0f766e",
+  },
 ];
 
 export function normalizePath(path) {
@@ -86,12 +164,12 @@ function isLightTheme(t) {
   const hex = t?.background ?? t?.chrome;
   if (typeof hex !== "string" || !/^#[0-9a-f]{6}/i.test(hex)) return false;
   const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
-  return (0.2126 * r + 0.7152 * g + 0.0722 * b) > 0.45;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45;
 }
 
 export function projectColorSpec(t, name, colorId) {
-  const spec = PROJECT_COLORS.find(c => c.id === colorId)
-    ?? PROJECT_COLORS[hashName(name || "project") % PROJECT_COLORS.length];
+  const spec =
+    PROJECT_COLORS.find(c => c.id === colorId) ?? PROJECT_COLORS[hashName(name || "project") % PROJECT_COLORS.length];
   const light = isLightTheme(t);
   return {
     id: spec.id,
@@ -196,12 +274,13 @@ export function jumpToCrossProjectAgent(agent, targetProject) {
     // Keep the original home-project anchor across consecutive jumps (A -> B -> C returns to A).
     if (!existing || (curProj?.key === currentFilter && existing.filterKey !== currentFilter)) {
       const registry = getProjectRegistry();
-      const projectName = curProj?.key === currentFilter
-        ? curProj.name
-        : (registry[currentFilter]?.name
-          ?? Object.values(spaceProjectMap).find(p => p?.key === currentFilter)?.name
-          ?? curSpace?.name
-          ?? "Previous project");
+      const projectName =
+        curProj?.key === currentFilter
+          ? curProj.name
+          : (registry[currentFilter]?.name ??
+            Object.values(spaceProjectMap).find(p => p?.key === currentFilter)?.name ??
+            curSpace?.name ??
+            "Previous project");
       setReturnTo({
         pane: cur?.pane ?? null,
         space: curSpace?.id ?? null,
@@ -248,7 +327,9 @@ export function resolveProjectForSpace(space, cwd, gitInfo) {
   const machine = space.machine ?? null;
   if (gitInfo?.repo) {
     let commonDir = "";
-    try { commonDir = JSON.parse(gitInfo.repo)?.[1] ?? ""; } catch {}
+    try {
+      commonDir = JSON.parse(gitInfo.repo)?.[1] ?? "";
+    } catch {}
     const path = mainPathFromCommon(commonDir, cwd || space.folder);
     return {
       key: gitInfo.repo,
@@ -263,7 +344,7 @@ export function resolveProjectForSpace(space, cwd, gitInfo) {
   const canonical = isHome ? "~" : folder;
   return {
     key: JSON.stringify([machine, canonical]),
-    name: isHome ? "~" : (pathBase(canonical) || space.name || "~"),
+    name: isHome ? "~" : pathBase(canonical) || space.name || "~",
     path: isHome ? (machine ? "" : home()) : canonical,
     machine,
     isGit: false,
@@ -333,10 +414,11 @@ export function buildProjectsList(spaceProjectMap = getSpaceProjectMap(), allSpa
   }
 
   const list = [...map.values()].filter(p => p.spaceCount > 0 || p.added || p.pinned);
-  list.sort((a, b) =>
-    Number(b.pinned) - Number(a.pinned)
-    || Number(b.spaceCount > 0) - Number(a.spaceCount > 0)
-    || a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+  list.sort(
+    (a, b) =>
+      Number(b.pinned) - Number(a.pinned) ||
+      Number(b.spaceCount > 0) - Number(a.spaceCount > 0) ||
+      a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
   );
   return list;
 }
@@ -354,8 +436,9 @@ export function selectProjectFilter(projectKey, { autoSwitch = true, spaceProjec
   if (!next || !autoSwitch) return;
   if (active && spaceProjectMap[active.id]?.key === next) return;
   const rememberedId = getLastSpaceByProject()[next];
-  const target = (rememberedId && allSpaces.find(s => s.id === rememberedId && spaceProjectMap[s.id]?.key === next))
-    ?? allSpaces.find(s => spaceProjectMap[s.id]?.key === next);
+  const target =
+    (rememberedId && allSpaces.find(s => s.id === rememberedId && spaceProjectMap[s.id]?.key === next)) ??
+    allSpaces.find(s => spaceProjectMap[s.id]?.key === next);
   if (target) {
     rememberProjectSpace(next, target.id);
     run("space.select", { id: target.id });
@@ -378,8 +461,14 @@ export class ProjectPicker {
       this.at = 0;
       cx.notify();
     });
-    this.input.on("focus", (_e, cx) => { this.inputFocused = true; cx.notify(); });
-    this.input.on("blur", (_e, cx) => { this.inputFocused = false; cx.notify(); });
+    this.input.on("focus", (_e, cx) => {
+      this.inputFocused = true;
+      cx.notify();
+    });
+    this.input.on("blur", (_e, cx) => {
+      this.inputFocused = false;
+      cx.notify();
+    });
     this.input.on("submit", (_e, cx) => this.activateHighlighted(cx));
     this.handle.focus();
     this.input.focus();
@@ -399,7 +488,9 @@ export class ProjectPicker {
 
   items() {
     const q = this.query.trim().toLowerCase();
-    const list = this.projects().filter(p => !q || `${p.name} ${p.path} ${projectInitials(p.name)}`.toLowerCase().includes(q));
+    const list = this.projects().filter(
+      p => !q || `${p.name} ${p.path} ${projectInitials(p.name)}`.toLowerCase().includes(q),
+    );
     const out = [];
     if (!q) {
       out.push({ kind: "add", id: "__add__" });
@@ -511,15 +602,16 @@ export class ProjectPicker {
 
     const stop = (_e, cx) => cx.stop_propagation();
 
-    const countBadge = (n) => h_flex()
-      .min_w(24)
-      .h(18)
-      .px(6)
-      .flex_none()
-      .items_center()
-      .justify_center()
-      .rounded(9)
-      .when(n > 0, el => el.bg(t.raised).text_size(10.5).text_color(t.dim).child(String(n)));
+    const countBadge = n =>
+      h_flex()
+        .min_w(24)
+        .h(18)
+        .px(6)
+        .flex_none()
+        .items_center()
+        .justify_center()
+        .rounded(9)
+        .when(n > 0, el => el.bg(t.raised).text_size(10.5).text_color(t.dim).child(String(n)));
 
     const actionRow = (row, idx, iconPath, label, rightEl, onClick) => {
       const highlighted = idx === this.at;
@@ -537,7 +629,9 @@ export class ProjectPicker {
         .hover(s => s.bg(t.hover))
         .on_mouse_down("left", stop)
         .on_click(onClick)
-        .child(h_flex().w(22).flex_none().items_center().justify_center().child(svg(iconPath).size(15).text_color(t.muted)))
+        .child(
+          h_flex().w(22).flex_none().items_center().justify_center().child(svg(iconPath).size(15).text_color(t.muted)),
+        )
         .child(div().flex_1().min_w(0).truncate().text_size(13).child(label))
         .when(Boolean(rightEl), el => el.child(rightEl));
     };
@@ -545,32 +639,32 @@ export class ProjectPicker {
     const projectRows = [];
     rows.forEach((row, idx) => {
       if (row.kind === "add") {
-        projectRows.push(actionRow(
-          row,
-          idx,
-          "mods/studio-side/icons/folder-plus.svg",
-          this.busy ? "Choosing folder…" : "Add project",
-          null,
-          (_e, cx) => this.addProject(cx),
-        ));
+        projectRows.push(
+          actionRow(
+            row,
+            idx,
+            "mods/studio-side/icons/folder-plus.svg",
+            this.busy ? "Choosing folder…" : "Add project",
+            null,
+            (_e, cx) => this.addProject(cx),
+          ),
+        );
         return;
       }
       if (row.kind === "all") {
         const isAll = activeFilter === null;
-        const right = h_flex().gap(6).items_center().flex_none()
+        const right = h_flex()
+          .gap(6)
+          .items_center()
+          .flex_none()
           .when(isAll, el => el.child(svg("mods/workspace-chrome/check.svg").size(14).text_color(t.accent)))
           .child(countBadge(totalSpaces));
-        projectRows.push(actionRow(
-          row,
-          idx,
-          "mods/studio-side/icons/folder.svg",
-          "All projects",
-          right,
-          () => {
+        projectRows.push(
+          actionRow(row, idx, "mods/studio-side/icons/folder.svg", "All projects", right, () => {
             selectProjectFilter(null, { autoSwitch: false });
             this.close(true);
-          },
-        ));
+          }),
+        );
         projectRows.push(div().mx(6).my(4).h(1).flex_none().bg(t.border));
         return;
       }
@@ -593,7 +687,7 @@ export class ProjectPicker {
         .when(!isSelected && highlighted, el => el.bg(t.hover))
         .hover(s => s.bg(isSelected ? t.selected : t.hover))
         .on_hover((over, cx) => {
-          const next = over ? p.key : (this.hoveredKey === p.key ? null : this.hoveredKey);
+          const next = over ? p.key : this.hoveredKey === p.key ? null : this.hoveredKey;
           if (next !== this.hoveredKey) {
             this.hoveredKey = next;
             cx.notify();
@@ -607,43 +701,100 @@ export class ProjectPicker {
           });
           this.close(true);
         })
-        .child(projectBadge(t, p, { size: 22, fontSize: 10, radius: 6, selected: isSelected, ringBg: isSelected ? t.selected : t.popover }))
         .child(
-          v_flex().flex_1().min_w(0).justify_center()
+          projectBadge(t, p, {
+            size: 22,
+            fontSize: 10,
+            radius: 6,
+            selected: isSelected,
+            ringBg: isSelected ? t.selected : t.popover,
+          }),
+        )
+        .child(
+          v_flex()
+            .flex_1()
+            .min_w(0)
+            .justify_center()
             .child(
-              h_flex().gap(6).items_center()
-                .child(div().min_w(0).truncate().text_size(13).when(isSelected, el => el.font_medium()).text_color(isSelected ? t.foreground : t.muted).child(p.name))
-                .when(Boolean(p.machine), el => el.child(div().flex_none().px(5).h(16).flex().items_center().rounded(4).bg(t.raised).text_size(10).text_color(t.dim).child(p.machine))),
+              h_flex()
+                .gap(6)
+                .items_center()
+                .child(
+                  div()
+                    .min_w(0)
+                    .truncate()
+                    .text_size(13)
+                    .when(isSelected, el => el.font_medium())
+                    .text_color(isSelected ? t.foreground : t.muted)
+                    .child(p.name),
+                )
+                .when(Boolean(p.machine), el =>
+                  el.child(
+                    div()
+                      .flex_none()
+                      .px(5)
+                      .h(16)
+                      .flex()
+                      .items_center()
+                      .rounded(4)
+                      .bg(t.raised)
+                      .text_size(10)
+                      .text_color(t.dim)
+                      .child(p.machine),
+                  ),
+                ),
             ),
         )
-        .when(p.blockedCount > 0, el => el.child(
-          div().size(7).rounded_full().flex_none().bg(t.blocked)
-            .tooltip(`${p.blockedCount} agent${p.blockedCount === 1 ? "" : "s"} need attention`),
-        ))
-        .when(hovered && p.added && p.spaceCount === 0, el => el.child(
-          h_flex().id(`proj-rm-${idx}`).size(24).flex_none().items_center().justify_center().rounded(6)
-            .text_color(t.dim)
-            .hover(s => s.bg(t.raised).text_color(t.blocked))
-            .tooltip("Remove project")
-            .on_mouse_down("left", stop)
-            .on_click((_e, cx) => {
-              cx.stop_propagation();
-              this.removeAdded(p, cx);
-            })
-            .child(svg("mods/workspace-chrome/x.svg").size(12.5)),
-        ))
-        .when(hovered || p.pinned, el => el.child(
-          h_flex().id(`proj-pin-${idx}`).size(24).flex_none().items_center().justify_center().rounded(6)
-            .text_color(p.pinned ? t.accent : t.dim)
-            .hover(s => s.bg(t.raised).text_color(p.pinned ? t.accent : t.foreground))
-            .tooltip(p.pinned ? "Unpin project" : "Pin project")
-            .on_mouse_down("left", stop)
-            .on_click((_e, cx) => {
-              cx.stop_propagation();
-              this.togglePin(p, cx);
-            })
-            .child(svg(`mods/workspace-chrome/${p.pinned ? "pin-off" : "pin"}.svg`).size(13.5)),
-        ))
+        .when(p.blockedCount > 0, el =>
+          el.child(
+            div()
+              .size(7)
+              .rounded_full()
+              .flex_none()
+              .bg(t.blocked)
+              .tooltip(`${p.blockedCount} agent${p.blockedCount === 1 ? "" : "s"} need attention`),
+          ),
+        )
+        .when(hovered && p.added && p.spaceCount === 0, el =>
+          el.child(
+            h_flex()
+              .id(`proj-rm-${idx}`)
+              .size(24)
+              .flex_none()
+              .items_center()
+              .justify_center()
+              .rounded(6)
+              .text_color(t.dim)
+              .hover(s => s.bg(t.raised).text_color(t.blocked))
+              .tooltip("Remove project")
+              .on_mouse_down("left", stop)
+              .on_click((_e, cx) => {
+                cx.stop_propagation();
+                this.removeAdded(p, cx);
+              })
+              .child(svg("mods/workspace-chrome/x.svg").size(12.5)),
+          ),
+        )
+        .when(hovered || p.pinned, el =>
+          el.child(
+            h_flex()
+              .id(`proj-pin-${idx}`)
+              .size(24)
+              .flex_none()
+              .items_center()
+              .justify_center()
+              .rounded(6)
+              .text_color(p.pinned ? t.accent : t.dim)
+              .hover(s => s.bg(t.raised).text_color(p.pinned ? t.accent : t.foreground))
+              .tooltip(p.pinned ? "Unpin project" : "Pin project")
+              .on_mouse_down("left", stop)
+              .on_click((_e, cx) => {
+                cx.stop_propagation();
+                this.togglePin(p, cx);
+              })
+              .child(svg(`mods/workspace-chrome/${p.pinned ? "pin-off" : "pin"}.svg`).size(13.5)),
+          ),
+        )
         .child(countBadge(p.spaceCount));
 
       projectRows.push(mainRow);
@@ -651,7 +802,11 @@ export class ProjectPicker {
 
     if (rows.length === 0) {
       projectRows.push(
-        v_flex().py(24).items_center().justify_center().gap(6)
+        v_flex()
+          .py(24)
+          .items_center()
+          .justify_center()
+          .gap(6)
           .child(div().text_size(12.5).text_color(t.dim).child("No matching projects")),
       );
     }
@@ -697,19 +852,29 @@ export class ProjectPicker {
           .border_color(this.inputFocused ? t.accent : t.border)
           .child(svg("mods/workspace-chrome/search.svg").size(14.5).flex_none().text_color(t.dim))
           .child(Input.new(this.input).flex_1().h_full().text_size(13).text_color(t.foreground))
-          .when(Boolean(this.query), el => el.child(
-            div().id("proj-clear-query").size(18).flex().items_center().justify_center().rounded_full()
-              .text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground)).cursor_pointer()
-              .on_mouse_down("left", stop)
-              .on_click((_e, cx) => {
-                this.input.set_value("");
-                this.query = "";
-                this.at = 0;
-                this.input.focus();
-                cx.notify();
-              })
-              .child(svg("mods/workspace-chrome/x.svg").size(11)),
-          )),
+          .when(Boolean(this.query), el =>
+            el.child(
+              div()
+                .id("proj-clear-query")
+                .size(18)
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded_full()
+                .text_color(t.dim)
+                .hover(s => s.bg(t.hover).text_color(t.foreground))
+                .cursor_pointer()
+                .on_mouse_down("left", stop)
+                .on_click((_e, cx) => {
+                  this.input.set_value("");
+                  this.query = "";
+                  this.at = 0;
+                  this.input.focus();
+                  cx.notify();
+                })
+                .child(svg("mods/workspace-chrome/x.svg").size(11)),
+            ),
+          ),
       )
       .child(
         v_flex()

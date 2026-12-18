@@ -1,6 +1,18 @@
 import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, terminals, panes, focused, spaces, hc, run, shared, setAgentOrder, window, layoutOptions } from "herdr";
+import {
+  agents,
+  terminals,
+  panes,
+  focused,
+  spaces,
+  hc,
+  run,
+  shared,
+  setAgentOrder,
+  window,
+  layoutOptions,
+} from "herdr";
 import { getProjectFilter, getSpaceProjectMap, jumpToCrossProjectAgent } from "./projects.js";
 import { loadReportTitles, syncReportTitles, resolveAgentTitle } from "./title.js";
 
@@ -15,9 +27,14 @@ function labelsFor(list, byAddr, reportTitles) {
   for (const pane of panes()) {
     if (!pane.terminal) continue;
     const lead = leads.get(pane.tab);
-    if (!lead || (!lead.program?.agent && (pane.program?.agent || (!lead.focused && pane.focused)))) leads.set(pane.tab, pane);
+    if (!lead || (!lead.program?.agent && (pane.program?.agent || (!lead.focused && pane.focused))))
+      leads.set(pane.tab, pane);
   }
-  const tabs = new Map(spaces().flatMap(s => s.tabs).map(tab => [tab.id, tab]));
+  const tabs = new Map(
+    spaces()
+      .flatMap(s => s.tabs)
+      .map(tab => [tab.id, tab]),
+  );
   const counts = new Map();
   for (const a of list) counts.set(a.tab, (counts.get(a.tab) ?? 0) + 1);
   const labels = new Map();
@@ -30,7 +47,11 @@ function labelsFor(list, byAddr, reportTitles) {
     const addr = lead?.terminal ?? lead?.address;
     const term = addr ? byAddr?.get(addr) : null;
     const live = resolveAgentTitle(lead, term, reportTitles);
-    const label = tab ? ((tab.name === program || !tab.named || many) && live ? live : tab.name) : live || a.title || a.program?.name || "";
+    const label = tab
+      ? (tab.name === program || !tab.named || many) && live
+        ? live
+        : tab.name
+      : live || a.title || a.program?.name || "";
     const detail = /^\d+$/.test(label) ? null : label;
     const key = JSON.stringify([a.space_name, detail]);
     seen.set(key, (seen.get(key) ?? 0) + 1);
@@ -58,11 +79,24 @@ function appIcon(program, size, t) {
 }
 
 function mark(t, status, compact = false) {
-  if (status === "blocked") return h_flex().h(19).px(compact ? 5 : 7).flex_none().items_center().justify_center().rounded(6)
-    .bg(t.blocked + "24").border_1().border_color(t.blocked + "44")
-    .text_color(t.blocked).text_size(10).font_semibold().child(compact ? "!" : "Needs you");
+  if (status === "blocked")
+    return h_flex()
+      .h(19)
+      .px(compact ? 5 : 7)
+      .flex_none()
+      .items_center()
+      .justify_center()
+      .rounded(6)
+      .bg(t.blocked + "24")
+      .border_1()
+      .border_color(t.blocked + "44")
+      .text_color(t.blocked)
+      .text_size(10)
+      .font_semibold()
+      .child(compact ? "!" : "Needs you");
   const slot = h_flex().w(14).flex_none().items_center().justify_center();
-  if (status === "working") return slot.child(svg("mods/workspace-chrome/spinner.svg").size(12.5).text_color(t.working).spin(900));
+  if (status === "working")
+    return slot.child(svg("mods/workspace-chrome/spinner.svg").size(12.5).text_color(t.working).spin(900));
   const dot = div().size(7).rounded_full();
   if (status === "idle") return slot.child(dot.border(1.5).border_color(t.idle ?? t.dim));
   return status === "done" ? slot.child(dot.bg(t.done)) : slot;
@@ -72,7 +106,9 @@ function helperChoices() {
   try {
     const value = JSON.parse(localStorage.getItem("helpers.folded") ?? "{}");
     return value && typeof value === "object" && !Array.isArray(value) ? value : {};
-  } catch { return {}; }
+  } catch {
+    return {};
+  }
 }
 const saveHelperChoices = choices => localStorage.setItem("helpers.folded", JSON.stringify(choices));
 
@@ -114,21 +150,33 @@ export class AgentList {
     this.writingPins = new Set();
     this.restoringPins = new Set();
     this.reportTitles = loadReportTitles();
-    try { this.changed = JSON.parse(localStorage.getItem("agents.changed") ?? "{}"); }
-    catch { this.changed = {}; }
+    try {
+      this.changed = JSON.parse(localStorage.getItem("agents.changed") ?? "{}");
+    } catch {
+      this.changed = {};
+    }
     if (!this.changed || typeof this.changed !== "object" || Array.isArray(this.changed)) this.changed = {};
 
-    if (persist) cx.timer.every(30000, cx => { if (window()?.visible && agents().length) cx.notify(); });
+    if (persist)
+      cx.timer.every(30000, cx => {
+        if (window()?.visible && agents().length) cx.notify();
+      });
   }
 
   restorePins(all) {
     const stored = localStorage.getItem("agents.pendingPins");
     if (!stored) return;
     let pins;
-    try { pins = JSON.parse(stored); } catch { return; }
+    try {
+      pins = JSON.parse(stored);
+    } catch {
+      return;
+    }
     if (!Array.isArray(pins) || !pins.length) return;
 
-    const live = new Map(all.filter(terminal => terminal.state === "live").map(terminal => [terminal.address, terminal]));
+    const live = new Map(
+      all.filter(terminal => terminal.state === "live").map(terminal => [terminal.address, terminal]),
+    );
     const pending = pins.filter(address => {
       if (typeof address !== "string" || !address) return false;
       const terminal = live.get(address);
@@ -203,7 +251,10 @@ export class AgentList {
     if (this.persist) {
       const choices = helperChoices();
       const stale = Object.keys(choices).filter(a => !addresses.has(a) && !(a in this.changed));
-      if (stale.length) { for (const a of stale) delete choices[a]; saveHelperChoices(choices); }
+      if (stale.length) {
+        for (const a of stale) delete choices[a];
+        saveHelperChoices(choices);
+      }
     }
     if (this.persist) localStorage.setItem("agents.changed", JSON.stringify(this.changed));
   }
@@ -218,37 +269,94 @@ export class AgentList {
     const machine = a.address.includes("/") ? a.address.split("/")[0] : null;
     const pic = appIcon(a.program, 14, t);
     const full = byPriority || a.pinned;
-    const title = full ? a.space_name || label : detail ?? (/^\d+$/.test(label) ? a.program?.name || label : label);
-    const helperStatus = members.reduce((top, kid) => urgency(kid.status) > urgency(top) ? kid.status : top, null);
+    const title = full ? a.space_name || label : (detail ?? (/^\d+$/.test(label) ? a.program?.name || label : label));
+    const helperStatus = members.reduce((top, kid) => (urgency(kid.status) > urgency(top) ? kid.status : top), null);
     const dotColor = spaceDotColor(t, a.space);
 
-    const topLine = h_flex().w_full().gap(8).items_center()
-      .when(Boolean(pic), el => el.child(
-        h_flex().id(`agent-icon-${a.address}`).size(20).flex_none().items_center().justify_center().rounded(5).bg(t.raised)
-          .child(pic)
-          .when(members.length > 0 && !forced, icon => icon.on_click(toggle)),
-      ))
-      .child(h_flex().flex_1().min_w(0).items_center().gap(5)
-        .child(div().min_w(0).max_w(full && detail ? 114 : 200).truncate().when(a.focused, el => el.font_medium()).text_color(a.status === "idle" && !a.focused ? t.muted : t.foreground).child(title))
-        .when(full && Boolean(detail), el => el.child(div().flex_1().min_w(0).truncate().text_size(12).text_color(t.dim).child(`· ${detail}`))))
-      .when(Boolean(machine) && !isOtherProject, el => el.child(div().px(4).rounded(4).bg(t.raised).text_size(10).text_color(t.dim).child(machine)))
-      .when(members.length > 0, el => el.child(h_flex().id(`helper-fold-${a.address}`).gap(2).flex_none().items_center()
-        .text_size(11).text_color(folded ? t[helperStatus] ?? t.dim : t.dim)
-        .when(!forced, btn => btn.h(18).px(4).rounded(5).cursor_pointer()
-          .hover(s => s.bg(t.raised).text_color(t.foreground))
-          .on_click(toggle).tooltip(folded ? "Show helpers" : "Hide helpers"))
-        .child(svg(`mods/workspace-chrome/chevron-${folded ? "right" : "down"}.svg`).size(11))
-        .when(folded, btn => btn.child(String(members.length)))))
-      .when(this.hovered === a.address, el => el.child(
-        div().id(`pin-${a.address}`).p(3).rounded(5).flex_none().text_color(a.pinned ? t.accent : t.dim).cursor_pointer()
-          .hover(s => s.bg(t.raised).text_color(t.foreground))
-          .tooltip(a.pinned ? "Unpin" : "Pin to the top")
-          .on_click((_e, cx) => {
-            cx.stop_propagation();
-            this.togglePin(a, cx);
-          })
-          .child(svg(`mods/workspace-chrome/${a.pinned ? "pin-off" : "pin"}.svg`).size(13))))
-      .when(this.hovered !== a.address, el => el.child(div().flex_none().text_size(11).text_color(t.dim).child(duration)))
+    const topLine = h_flex()
+      .w_full()
+      .gap(8)
+      .items_center()
+      .when(Boolean(pic), el =>
+        el.child(
+          h_flex()
+            .id(`agent-icon-${a.address}`)
+            .size(20)
+            .flex_none()
+            .items_center()
+            .justify_center()
+            .rounded(5)
+            .bg(t.raised)
+            .child(pic)
+            .when(members.length > 0 && !forced, icon => icon.on_click(toggle)),
+        ),
+      )
+      .child(
+        h_flex()
+          .flex_1()
+          .min_w(0)
+          .items_center()
+          .gap(5)
+          .child(
+            div()
+              .min_w(0)
+              .max_w(full && detail ? 114 : 200)
+              .truncate()
+              .when(a.focused, el => el.font_medium())
+              .text_color(a.status === "idle" && !a.focused ? t.muted : t.foreground)
+              .child(title),
+          )
+          .when(full && Boolean(detail), el =>
+            el.child(div().flex_1().min_w(0).truncate().text_size(12).text_color(t.dim).child(`· ${detail}`)),
+          ),
+      )
+      .when(Boolean(machine) && !isOtherProject, el =>
+        el.child(div().px(4).rounded(4).bg(t.raised).text_size(10).text_color(t.dim).child(machine)),
+      )
+      .when(members.length > 0, el =>
+        el.child(
+          h_flex()
+            .id(`helper-fold-${a.address}`)
+            .gap(2)
+            .flex_none()
+            .items_center()
+            .text_size(11)
+            .text_color(folded ? (t[helperStatus] ?? t.dim) : t.dim)
+            .when(!forced, btn =>
+              btn
+                .h(18)
+                .px(4)
+                .rounded(5)
+                .cursor_pointer()
+                .hover(s => s.bg(t.raised).text_color(t.foreground))
+                .on_click(toggle)
+                .tooltip(folded ? "Show helpers" : "Hide helpers"),
+            )
+            .child(svg(`mods/workspace-chrome/chevron-${folded ? "right" : "down"}.svg`).size(11))
+            .when(folded, btn => btn.child(String(members.length))),
+        ),
+      )
+      .when(this.hovered === a.address, el =>
+        el.child(
+          div()
+            .id(`pin-${a.address}`)
+            .p(3)
+            .rounded(5)
+            .flex_none()
+            .text_color(a.pinned ? t.accent : t.dim)
+            .cursor_pointer()
+            .hover(s => s.bg(t.raised).text_color(t.foreground))
+            .tooltip(a.pinned ? "Unpin" : "Pin to the top")
+            .on_click((_e, cx) => {
+              cx.stop_propagation();
+              this.togglePin(a, cx);
+            })
+            .child(svg(`mods/workspace-chrome/${a.pinned ? "pin-off" : "pin"}.svg`).size(13)),
+        ),
+      )
+      .when(this.hovered !== a.address, el =>
+        el.child(div().flex_none().text_size(11).text_color(t.dim).child(duration)),
+      )
       .child(mark(t, a.status, byPriority && !a.pinned));
 
     return v_flex()
@@ -272,33 +380,62 @@ export class AgentList {
         if (isOtherProject) jumpToCrossProjectAgent(a, projectInfo);
         else run("pane.focus", { pane: a.pane });
       })
-      .when(a.focused, el => el.child(
-        div().absolute().left(2).top(8).bottom(8).w(2.5).rounded_full().bg(t.accent),
-      ))
+      .when(a.focused, el => el.child(div().absolute().left(2).top(8).bottom(8).w(2.5).rounded_full().bg(t.accent)))
       .child(topLine)
-      .when(isOtherProject && Boolean(projectInfo?.name), el => el.child(
-        h_flex()
-          .pl(pic ? 28 : 0)
-          .gap(6)
-          .items_center()
-          .text_size(11)
-          .text_color(t.dim)
-          .child(div().size(7).rounded(2).flex_none().bg(dotColor))
-          .child(div().flex_1().min_w(0).truncate().child(projectInfo.name))
-          .when(Boolean(machine), row => row.child(div().flex_none().px(4).rounded(4).bg(t.raised).text_size(10).child(machine))),
-      ));
+      .when(isOtherProject && Boolean(projectInfo?.name), el =>
+        el.child(
+          h_flex()
+            .pl(pic ? 28 : 0)
+            .gap(6)
+            .items_center()
+            .text_size(11)
+            .text_color(t.dim)
+            .child(div().size(7).rounded(2).flex_none().bg(dotColor))
+            .child(div().flex_1().min_w(0).truncate().child(projectInfo.name))
+            .when(Boolean(machine), row =>
+              row.child(div().flex_none().px(4).rounded(4).bg(t.raised).text_size(10).child(machine)),
+            ),
+        ),
+      );
   }
 
   subRow(t, parent, { terminal: k, status, lines }, shown, listed, byPriority) {
     const pic = appIcon(k.program, 14, t);
-    return h_flex().id(`helper-${parent}-${k.address}`).h(28).pl(28).pr(8).rounded(7).flex_none().items_center()
-      .when(k.address === shown, el => el.bg(t.selected)).hover(s => s.bg(t.hover)).cursor_pointer()
+    return h_flex()
+      .id(`helper-${parent}-${k.address}`)
+      .h(28)
+      .pl(28)
+      .pr(8)
+      .rounded(7)
+      .flex_none()
+      .items_center()
+      .when(k.address === shown, el => el.bg(t.selected))
+      .hover(s => s.bg(t.hover))
+      .cursor_pointer()
       .on_click(() => run(listed.has(k.address) ? "pane.focus" : "terminal.peek", { terminal: k.address }))
-      .children(lines.map(line => div().self_start().mt(-4).w(9).h(18).mr(4).flex_none()
-        .when(Boolean(line), el => el.border_l(1.5).border_color(t.input))
-        .when(line === "└" || line === "├", el => el.border_b(1.5).rounded_bl(6))))
+      .children(
+        lines.map(line =>
+          div()
+            .self_start()
+            .mt(-4)
+            .w(9)
+            .h(18)
+            .mr(4)
+            .flex_none()
+            .when(Boolean(line), el => el.border_l(1.5).border_color(t.input))
+            .when(line === "└" || line === "├", el => el.border_b(1.5).rounded_bl(6)),
+        ),
+      )
       .when(Boolean(pic), el => el.child(div().mr(8).child(pic)))
-      .child(div().flex_1().min_w(0).truncate().text_size(12.5).text_color(k.address === shown ? t.foreground : t.muted).child(k.name || k.template || k.program?.name || k.address))
+      .child(
+        div()
+          .flex_1()
+          .min_w(0)
+          .truncate()
+          .text_size(12.5)
+          .text_color(k.address === shown ? t.foreground : t.muted)
+          .child(k.name || k.template || k.program?.name || k.address),
+      )
       .child(mark(t, status, byPriority));
   }
 
@@ -327,21 +464,32 @@ export class AgentList {
       const members = families.get(parent) ?? [];
       return members.flatMap((k, i) => {
         const last = i === members.length - 1;
-        const status = listed.get(k.address) ?? (k.status === "error" ? "blocked" : k.status === "done" ? "idle" : k.status);
-        return [{ terminal: k, status, lines: [...lead, last ? "└" : "├"] }, ...tree(k.address, [...lead, last ? "" : "│"])];
+        const status =
+          listed.get(k.address) ?? (k.status === "error" ? "blocked" : k.status === "done" ? "idle" : k.status);
+        return [
+          { terminal: k, status, lines: [...lead, last ? "└" : "├"] },
+          ...tree(k.address, [...lead, last ? "" : "│"]),
+        ];
       });
     };
     const helpers = new Map(list.map(a => [a.address, tree(a.address)]));
     const nested = new Set([...helpers.values()].flatMap(ks => ks.map(k => k.terminal.address)));
-    const status = a => [a.status, ...helpers.get(a.address).map(k => k.status === "done" ? "idle" : k.status)]
-      .reduce((top, next) => urgency(next) > urgency(top) ? next : top, null);
+    const status = a =>
+      [a.status, ...helpers.get(a.address).map(k => (k.status === "done" ? "idle" : k.status))].reduce(
+        (top, next) => (urgency(next) > urgency(top) ? next : top),
+        null,
+      );
     const now = Date.now();
     this.track(list, now);
     const top = list.filter(a => rail || a.pinned || !nested.has(a.address)).map(a => ({ agent: a, state: status(a) }));
     const byPriority = !groupedBySpace();
-    if (byPriority) top.sort((a, b) => urgency(b.state) - urgency(a.state)
-      || this.changed[b.agent.address].at - this.changed[a.agent.address].at
-      || b.agent.seq - a.agent.seq);
+    if (byPriority)
+      top.sort(
+        (a, b) =>
+          urgency(b.state) - urgency(a.state) ||
+          this.changed[b.agent.address].at - this.changed[a.agent.address].at ||
+          b.agent.seq - a.agent.seq,
+      );
     const pinned = top.filter(item => item.agent.pinned);
     const rest = top.filter(item => !item.agent.pinned);
 
@@ -351,18 +499,48 @@ export class AgentList {
     const filterKey = getProjectFilter();
     const spaceProjectMap = getSpaceProjectMap();
 
-    if (rail) return ordered.map(({ agent: a }, i) => {
-      const proj = spaceProjectMap[a.space] ?? null;
-      const otherProj = Boolean(filterKey && proj?.key && proj.key !== filterKey);
-      return h_flex().flex_none().justify_center().child(h_flex().id(`agent-${a.address}`).w(36).h(28).px(1).gap(3)
-        .rounded(7).flex_none().items_center().when(a.focused, el => el.bg(t.selected)).hover(s => s.bg(t.hover))
-        .tooltip([proj?.name, a.space_name, a.tab_name].filter(Boolean).join(" · "))
-        .on_click(() => otherProj ? jumpToCrossProjectAgent(a, proj) : run("pane.focus", { pane: a.pane }))
-        .child(h_flex().flex_1().min_w(0).justify_end().child(appIcon(a.program, 15, t) ?? div().text_color(a.focused ? t.foreground : t.muted).child(String(i + 1))))
-        .child(mark(t, a.status, true)));
-    });
+    if (rail)
+      return ordered.map(({ agent: a }, i) => {
+        const proj = spaceProjectMap[a.space] ?? null;
+        const otherProj = Boolean(filterKey && proj?.key && proj.key !== filterKey);
+        return h_flex()
+          .flex_none()
+          .justify_center()
+          .child(
+            h_flex()
+              .id(`agent-${a.address}`)
+              .w(36)
+              .h(28)
+              .px(1)
+              .gap(3)
+              .rounded(7)
+              .flex_none()
+              .items_center()
+              .when(a.focused, el => el.bg(t.selected))
+              .hover(s => s.bg(t.hover))
+              .tooltip([proj?.name, a.space_name, a.tab_name].filter(Boolean).join(" · "))
+              .on_click(() => (otherProj ? jumpToCrossProjectAgent(a, proj) : run("pane.focus", { pane: a.pane })))
+              .child(
+                h_flex()
+                  .flex_1()
+                  .min_w(0)
+                  .justify_end()
+                  .child(
+                    appIcon(a.program, 15, t) ??
+                      div()
+                        .text_color(a.focused ? t.foreground : t.muted)
+                        .child(String(i + 1)),
+                  ),
+              )
+              .child(mark(t, a.status, true)),
+          );
+      });
 
-    const titles = labelsFor(ordered.map(({ agent }) => agent), byAddr, this.reportTitles);
+    const titles = labelsFor(
+      ordered.map(({ agent }) => agent),
+      byAddr,
+      this.reportTitles,
+    );
     const shown = focused()?.agent;
     const groups = pinned.length ? [{ id: "pinned", label: "Pinned", members: pinned }] : [];
     for (const item of rest) {
@@ -372,26 +550,53 @@ export class AgentList {
       const otherProj = Boolean(filterKey && proj?.key && proj.key !== filterKey);
       const id = byPriority ? `status-${section}` : `space-${agent.space}`;
       if (groups.at(-1)?.id === id) groups.at(-1).members.push(item);
-      else groups.push({
-        id,
-        label: byPriority ? sections[section] : agent.space_name,
-        subLabel: !byPriority && otherProj ? proj?.name : null,
-        members: [item],
-        state: byPriority ? section : null,
-      });
+      else
+        groups.push({
+          id,
+          label: byPriority ? sections[section] : agent.space_name,
+          subLabel: !byPriority && otherProj ? proj?.name : null,
+          members: [item],
+          state: byPriority ? section : null,
+        });
     }
     return groups.flatMap(({ id, label, subLabel, members, state }) => {
       const idle = state === "idle";
       const open = idle ? this.idleOpen : !this.folded.has(id);
-      const topStatus = members.reduce((top, { agent }) => urgency(agent.status) > urgency(top) ? agent.status : top, null);
-      const header = h_flex().id(`agent-section-${id}`).mt(4).h(26).px(8).gap(6).flex_none().items_center().text_size(11)
-        .text_color(idle ? t.muted : t[state] ?? t.dim)
+      const topStatus = members.reduce(
+        (top, { agent }) => (urgency(agent.status) > urgency(top) ? agent.status : top),
+        null,
+      );
+      const header = h_flex()
+        .id(`agent-section-${id}`)
+        .mt(4)
+        .h(26)
+        .px(8)
+        .gap(6)
+        .flex_none()
+        .items_center()
+        .text_size(11)
+        .text_color(idle ? t.muted : (t[state] ?? t.dim))
         .child(div().font_semibold().truncate().child(label))
-        .when(Boolean(subLabel), el => el.child(div().text_size(10.5).text_color(t.dim).truncate().child(`· ${subLabel}`)))
-        .when(byPriority || !open, el => el.child(
-          div().px(5).h(16).flex().items_center().rounded(8).bg(t.raised).text_size(10).text_color(t.dim).child(String(members.length)),
-        ))
-        .rounded(7).hover(s => s.bg(t.hover)).cursor_pointer()
+        .when(Boolean(subLabel), el =>
+          el.child(div().text_size(10.5).text_color(t.dim).truncate().child(`· ${subLabel}`)),
+        )
+        .when(byPriority || !open, el =>
+          el.child(
+            div()
+              .px(5)
+              .h(16)
+              .flex()
+              .items_center()
+              .rounded(8)
+              .bg(t.raised)
+              .text_size(10)
+              .text_color(t.dim)
+              .child(String(members.length)),
+          ),
+        )
+        .rounded(7)
+        .hover(s => s.bg(t.hover))
+        .cursor_pointer()
         .on_click((_e, cx) => {
           if (idle) {
             this.idleOpen = !open;
@@ -402,17 +607,30 @@ export class AgentList {
         })
         .child(div().flex_1())
         .when(!open && !byPriority && topStatus && topStatus !== "idle", el => el.child(mark(t, topStatus, true)))
-        .when(!open || idle, el => el.child(svg(`mods/workspace-chrome/chevron-${open ? "down" : "right"}.svg`).size(12).text_color(t.dim)));
+        .when(!open || idle, el =>
+          el.child(
+            svg(`mods/workspace-chrome/chevron-${open ? "down" : "right"}.svg`)
+              .size(12)
+              .text_color(t.dim),
+          ),
+        );
       const choices = helperChoices();
-      return [header, ...(open ? members.flatMap(({ agent: a }) => {
-        const kids = helpers.get(a.address);
-        const forced = kids.some(k => k.status === "blocked");
-        const folded = (choices[a.address] ?? layoutOptions().helpers === "folded") && !forced;
-        const proj = spaceProjectMap[a.space] ?? null;
-        const isOtherProject = Boolean(filterKey && proj?.key && proj.key !== filterKey);
-        return [this.row(t, a, titles.get(a.address), kids, now, byPriority, folded, forced, proj, isOtherProject),
-          ...(folded ? [] : kids.map(k => this.subRow(t, a.address, k, shown, listed, byPriority)))];
-      }) : [])];
+      return [
+        header,
+        ...(open
+          ? members.flatMap(({ agent: a }) => {
+              const kids = helpers.get(a.address);
+              const forced = kids.some(k => k.status === "blocked");
+              const folded = (choices[a.address] ?? layoutOptions().helpers === "folded") && !forced;
+              const proj = spaceProjectMap[a.space] ?? null;
+              const isOtherProject = Boolean(filterKey && proj?.key && proj.key !== filterKey);
+              return [
+                this.row(t, a, titles.get(a.address), kids, now, byPriority, folded, forced, proj, isOtherProject),
+                ...(folded ? [] : kids.map(k => this.subRow(t, a.address, k, shown, listed, byPriority))),
+              ];
+            })
+          : []),
+      ];
     });
   }
 }

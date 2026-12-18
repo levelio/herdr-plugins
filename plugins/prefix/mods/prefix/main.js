@@ -17,14 +17,38 @@ const BINDINGS = [
   { keys: ["j"], glyph: "j", label: "focus down", go: () => ["pane.go", { direction: "down" }], column: "panes" },
   { keys: ["k"], glyph: "k", label: "focus up", go: () => ["pane.go", { direction: "up" }], column: "panes" },
   { keys: ["l"], glyph: "l", label: "focus right", go: () => ["pane.go", { direction: "right" }], column: "panes" },
-  { keys: ["shift-h"], glyph: "H", label: "swap left", go: () => ["pane.swap", { direction: "left" }], column: "panes" },
-  { keys: ["shift-j"], glyph: "J", label: "swap down", go: () => ["pane.swap", { direction: "down" }], column: "panes" },
+  {
+    keys: ["shift-h"],
+    glyph: "H",
+    label: "swap left",
+    go: () => ["pane.swap", { direction: "left" }],
+    column: "panes",
+  },
+  {
+    keys: ["shift-j"],
+    glyph: "J",
+    label: "swap down",
+    go: () => ["pane.swap", { direction: "down" }],
+    column: "panes",
+  },
   { keys: ["shift-k"], glyph: "K", label: "swap up", go: () => ["pane.swap", { direction: "up" }], column: "panes" },
-  { keys: ["shift-l"], glyph: "L", label: "swap right", go: () => ["pane.swap", { direction: "right" }], column: "panes" },
+  {
+    keys: ["shift-l"],
+    glyph: "L",
+    label: "swap right",
+    go: () => ["pane.swap", { direction: "right" }],
+    column: "panes",
+  },
   { keys: ["tab"], glyph: "Tab", label: "next agent", go: () => ["agent.next", {}], column: "panes" },
   { keys: ["shift-tab"], glyph: "Shift+Tab", label: "prev agent", go: () => ["agent.prev", {}], column: "panes" },
   { keys: ["v"], glyph: "v", label: "split right", go: () => ["pane.split", { direction: "right" }], column: "panes" },
-  { keys: ["minus"], glyph: "-", label: "split down", go: () => ["pane.split", { direction: "down" }], column: "panes" },
+  {
+    keys: ["minus"],
+    glyph: "-",
+    label: "split down",
+    go: () => ["pane.split", { direction: "down" }],
+    column: "panes",
+  },
   { keys: ["x"], glyph: "x", label: "close pane", go: () => ["pane.close", {}], column: "panes" },
   { keys: ["z"], glyph: "z", label: "zoom", go: () => ["pane.zoom", {}], column: "panes" },
   // tabs
@@ -36,7 +60,7 @@ const BINDINGS = [
     keys: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
     glyph: "1–9",
     label: "tab 1…9",
-    go: (chord) => ["tab.select", { index: Number(chord) }],
+    go: chord => ["tab.select", { index: Number(chord) }],
     column: "tabs",
   },
   { keys: ["shift-x"], glyph: "Shift+x", label: "close tab", go: () => ["tab.close", {}], column: "tabs" },
@@ -46,7 +70,13 @@ const BINDINGS = [
   { keys: ["shift-d"], glyph: "Shift+d", label: "close space", go: () => ["space.close", {}], column: "spaces" },
   { keys: ["w"], glyph: "w", label: "go to…", go: () => ["mod.open", { name: "picker" }], column: "spaces" },
   { keys: ["f"], glyph: "f", label: "command bar", go: () => ["mod.open", { name: "picker" }], column: "spaces" },
-  { keys: ["b"], glyph: "b", label: "toggle sidebar", go: () => ["layout.toggle", { id: "sidebar" }], column: "spaces" },
+  {
+    keys: ["b"],
+    glyph: "b",
+    label: "toggle sidebar",
+    go: () => ["layout.toggle", { id: "sidebar" }],
+    column: "spaces",
+  },
   { keys: ["s"], glyph: "s", label: "settings", go: () => ["app.settings", {}], column: "spaces" },
   { keys: ["?"], glyph: "?", label: "keys", go: () => ["app.help", {}], column: "spaces" },
 ];
@@ -94,7 +124,7 @@ export default class Prefix extends View {
   // Run the command a chord stands for and leave; an unknown key just leaves.
   act(chord) {
     if (chord === "ctrl-b" || chord === "escape") return this.close();
-    const binding = BINDINGS.find((b) => b.keys.includes(chord));
+    const binding = BINDINGS.find(b => b.keys.includes(chord));
     this.close();
     if (binding) run(...binding.go(chord));
   }
@@ -151,7 +181,7 @@ export default class Prefix extends View {
                 .min_h(0)
                 .overflow_hidden()
                 .child(div().flex_none().pb(3).text_size(10.5).text_color(t.dim).child(title.toUpperCase()))
-                .children(BINDINGS.filter((b) => b.column === column).map((b) => this.row(t, b.glyph, b.label))),
+                .children(BINDINGS.filter(b => b.column === column).map(b => this.row(t, b.glyph, b.label))),
             ),
           ),
       );

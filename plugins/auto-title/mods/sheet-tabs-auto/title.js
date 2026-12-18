@@ -9,20 +9,73 @@ const DEFAULT_BRANCH_MAX = 12;
 
 const GENERIC_TITLES = new Set([
   // Shells & terminals
-  "sh", "bash", "zsh", "fish", "dash", "ksh", "csh", "tcsh", "nu", "nushell",
-  "pwsh", "powershell", "windows powershell", "cmd", "elvish", "xonsh",
-  "shell", "terminal",
+  "sh",
+  "bash",
+  "zsh",
+  "fish",
+  "dash",
+  "ksh",
+  "csh",
+  "tcsh",
+  "nu",
+  "nushell",
+  "pwsh",
+  "powershell",
+  "windows powershell",
+  "cmd",
+  "elvish",
+  "xonsh",
+  "shell",
+  "terminal",
   // Runtimes
-  "node", "deno", "bun", "python", "python3", "ruby", "perl", "java",
+  "node",
+  "deno",
+  "bun",
+  "python",
+  "python3",
+  "ruby",
+  "perl",
+  "java",
   // Agents naming themselves instead of their task
-  "agy", "antigravity", "pi", "claude", "claude code", "codex", "opencode",
-  "omp", "gemini", "grok", "grok build", "hermes", "crush", "goose",
-  "kimi", "kiro", "dsh", "dsh-tui", "deepseek harness", "agent", "coding agent",
+  "agy",
+  "antigravity",
+  "pi",
+  "claude",
+  "claude code",
+  "codex",
+  "opencode",
+  "omp",
+  "gemini",
+  "grok",
+  "grok build",
+  "hermes",
+  "crush",
+  "goose",
+  "kimi",
+  "kiro",
+  "dsh",
+  "dsh-tui",
+  "deepseek harness",
+  "agent",
+  "coding agent",
 ]);
 
 const SHELL_NAMES = new Set([
-  "sh", "bash", "zsh", "fish", "dash", "ksh", "csh", "tcsh", "nu", "nushell",
-  "pwsh", "powershell", "cmd", "elvish", "xonsh",
+  "sh",
+  "bash",
+  "zsh",
+  "fish",
+  "dash",
+  "ksh",
+  "csh",
+  "tcsh",
+  "nu",
+  "nushell",
+  "pwsh",
+  "powershell",
+  "cmd",
+  "elvish",
+  "xonsh",
 ]);
 
 const CONVENTIONAL_TRUNKS = new Set(["main", "master", "trunk"]);
@@ -33,11 +86,13 @@ const ANSI_RE = /\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\
 // while preserving ZWJ (\u200D) and VS16 (\uFE0F) for emoji clusters.
 const FORMAT_CHAR_RE = /(?!\u200D|\uFE0F)\p{Cf}/gu;
 const CTRL_CHAR_RE = /[\x00-\x1F\x7F]/g;
-const LEADING_DECOR_RE = /^(?:\[ [!.] \] |[✋⏳●✦○◔◑◕]\uFE0F?(?=\s|$)|[\u2800-\u28FF]+(?=\s|$)|(?!(?:\p{Emoji}\uFE0F|[#*]\u20E3))[^\p{L}\p{N}\p{Ps}\p{Pi}\p{Emoji_Presentation}])+/u;
+const LEADING_DECOR_RE =
+  /^(?:\[ [!.] \] |[✋⏳●✦○◔◑◕]\uFE0F?(?=\s|$)|[\u2800-\u28FF]+(?=\s|$)|(?!(?:\p{Emoji}\uFE0F|[#*]\u20E3))[^\p{L}\p{N}\p{Ps}\p{Pi}\p{Emoji_Presentation}])+/u;
 
 const PROMPT_RE = /^[^\s@]+@[^\s@:]+(?::.*)?$/;
 const FALLBACK_IN_RE = /^(\S+)\s+in\s+.+$/i;
-const GIT_BASH_RE = /^(?:msys|mingw32|mingw64|ucrt64|clang32|clang64|clangarm64|sdk-(?:32|64|msys|ucrt64|clang32|clang64|clangarm64)):(?:~|~\/.*|\/.*)$/i;
+const GIT_BASH_RE =
+  /^(?:msys|mingw32|mingw64|ucrt64|clang32|clang64|clangarm64|sdk-(?:32|64|msys|ucrt64|clang32|clang64|clangarm64)):(?:~|~\/.*|\/.*)$/i;
 const URI_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//;
 const FLAG_RE = /^-[-\p{L}]/u;
 const TRACKER_KEY_RE = /\b[a-z]{2,6}-\d{2,6}\b/i;
@@ -46,7 +101,29 @@ const PUNCT_EDGE = "()[]{}<>\"',;:-–—|";
 const PATH_CLOSERS = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'" };
 
 // Flags to ssh(1) that consume the following argument.
-const SSH_ARG_FLAGS = new Set(["B", "b", "c", "D", "E", "e", "F", "I", "i", "J", "L", "l", "m", "O", "o", "p", "Q", "R", "S", "W", "w"]);
+const SSH_ARG_FLAGS = new Set([
+  "B",
+  "b",
+  "c",
+  "D",
+  "E",
+  "e",
+  "F",
+  "I",
+  "i",
+  "J",
+  "L",
+  "l",
+  "m",
+  "O",
+  "o",
+  "p",
+  "Q",
+  "R",
+  "S",
+  "W",
+  "w",
+]);
 
 function stripExe(s) {
   return s.toLowerCase().endsWith(".exe") ? s.slice(0, -4) : s;
@@ -116,10 +193,16 @@ export function stripLocations(value) {
       if (words[i].slice(1).includes(closer)) continue;
       let closed = -1;
       for (let j = i + 1; j < words.length; j++) {
-        if (words[j].includes(closer)) { closed = j; break; }
+        if (words[j].includes(closer)) {
+          closed = j;
+          break;
+        }
         if (isPunctOnly(words[j])) break;
       }
-      if (closed >= 0) { i = closed; continue; }
+      if (closed >= 0) {
+        i = closed;
+        continue;
+      }
     }
     // Escaped spaces inside Unix paths (`foo\ bar/baz`).
     while (i + 1 < words.length && words[i].endsWith("\\")) i++;
@@ -159,12 +242,7 @@ function isHomePath(p) {
 }
 
 function normalizeAgentKey(lead, term) {
-  const candidates = [
-    term?.report?.app,
-    lead?.app,
-    lead?.program?.key,
-    term?.program?.key,
-  ];
+  const candidates = [term?.report?.app, lead?.app, lead?.program?.key, term?.program?.key];
   for (const raw of candidates) {
     if (!raw) continue;
     const k = String(raw).toLowerCase();
@@ -286,13 +364,14 @@ export function echoesAgentCommand(cleaned, lead, term, agentKey) {
   const cmd = stripExe((sp >= 0 ? cleaned.slice(0, sp) : cleaned).toLowerCase());
   const args = sp >= 0 ? cleaned.slice(sp + 1).trim() : "";
 
-  const agentTokens = new Set([
-    agentKey,
-    lead?.program?.key?.toLowerCase(),
-    term?.foreground?.name?.toLowerCase(),
-  ].filter(Boolean));
+  const agentTokens = new Set(
+    [agentKey, lead?.program?.key?.toLowerCase(), term?.foreground?.name?.toLowerCase()].filter(Boolean),
+  );
   if (agentKey === "claude") agentTokens.add("claude");
-  if (agentKey === "agy") { agentTokens.add("agy"); agentTokens.add("antigravity"); }
+  if (agentKey === "agy") {
+    agentTokens.add("agy");
+    agentTokens.add("antigravity");
+  }
   if (agentKey === "grok") agentTokens.add("grok");
 
   if (!agentTokens.has(cmd) && !GENERIC_TITLES.has(cmd)) return false;
@@ -387,7 +466,9 @@ export function syncReportTitles(allTerminals, cache, persist) {
     }
   }
   if (dirty && persist) {
-    try { localStorage.setItem(REPORT_TITLES_KEY, JSON.stringify(cache)); } catch {}
+    try {
+      localStorage.setItem(REPORT_TITLES_KEY, JSON.stringify(cache));
+    } catch {}
   }
   return byAddr;
 }
@@ -405,7 +486,7 @@ export function resolveAgentTitle(lead, term, reportTitles) {
       return cleaned;
     }
   }
-  return addr ? reportTitles?.[addr]?.title ?? "" : "";
+  return addr ? (reportTitles?.[addr]?.title ?? "") : "";
 }
 
 // Parse host from ssh argv (`ssh -p 2222 deploy@prod-01 tail -f ...` -> `prod-01`).
@@ -553,7 +634,7 @@ export function pickTabLead(allPanes, tabId) {
 
 export function resolveTabLabel(tab, lead, byAddr, reportTitles) {
   const prog = lead?.program?.name;
-  const base = tab.named ? tab.name : prog ?? "Terminal";
+  const base = tab.named ? tab.name : (prog ?? "Terminal");
   // Respect explicit user renames; only auto-name unnamed tabs or launcher-named tabs.
   if (tab.named && tab.name !== prog) return base;
   if (!lead) return base;
@@ -598,9 +679,7 @@ export function resolveTabLabel(tab, lead, byAddr, reportTitles) {
     const cwd = lead.cwd ?? term?.cwd ?? "";
     const dirBase = isHomePath(cwd) ? "" : pathBasename(cwd);
     const rawBranch = lead.branch ?? "";
-    const branch = rawBranch && rawBranch.toLowerCase() !== dirBase.toLowerCase()
-      ? shortenBranch(rawBranch)
-      : "";
+    const branch = rawBranch && rawBranch.toLowerCase() !== dirBase.toLowerCase() ? shortenBranch(rawBranch) : "";
     if (dirBase && branch) return `${dirBase}${SEP}${branch}`;
     if (dirBase) return dirBase;
     if (branch) return branch;

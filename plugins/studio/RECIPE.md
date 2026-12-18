@@ -56,6 +56,7 @@ A multi-project terminal workspace layout for Herdr with a T3 Code–inspired pr
 
 ## Done when
 
+- `npm run lint` and `npm run format:check` pass from the repository root.
 - `herdr-app check plugins/studio/mods/studio-side` and `herdr-app check plugins/studio/mods/studio-tabs` both pass with exit code `0`.
 - `herdr-app do layout.switch --name studio` succeeds and `herdr-app status` reports `"layout": "studio"` and `"errors": []`.
 - Clicking the top project switcher toggles the picker popup open and closed; selecting a project filters Spaces into flush-left 2-line cards and restores the last active space for that project.

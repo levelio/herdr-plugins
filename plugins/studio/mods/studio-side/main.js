@@ -1,6 +1,23 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex, ScrollHandle } from "gpui-base";
-import { agents, checking, closeOverlay, layout, layoutOptions, nextCommand, openOverlay, props, run, setShared, settings, shared, spaces, theme, updates, window } from "herdr";
+import {
+  agents,
+  checking,
+  closeOverlay,
+  layout,
+  layoutOptions,
+  nextCommand,
+  openOverlay,
+  props,
+  run,
+  setShared,
+  settings,
+  shared,
+  spaces,
+  theme,
+  updates,
+  window,
+} from "herdr";
 import { AgentList, groupedBySpace, partitionAgentsByProject } from "./agents.js";
 import { SidebarMenu, icon } from "./menus.js";
 import {
@@ -17,7 +34,15 @@ import {
   selectProjectFilter,
 } from "./projects.js";
 import { SpaceList } from "./spaces.js";
-import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, sidebarMode, rememberWidth, toggleSidebar } from "./sidebar.js";
+import {
+  SIDEBAR,
+  DEFAULT_SIDEBAR_WIDTH,
+  expanded,
+  findNode,
+  sidebarMode,
+  rememberWidth,
+  toggleSidebar,
+} from "./sidebar.js";
 
 const WIN_HEIGHT_KEY = "studio.winH";
 const panelHeights = { spaces: 0, agents: 0 };
@@ -45,7 +70,10 @@ export default class StudioSide extends View {
       }
       return;
     }
-    if (options?.menu) { this.menu = new SidebarMenu(options, cx); return; }
+    if (options?.menu) {
+      this.menu = new SidebarMenu(options, cx);
+      return;
+    }
     this.part = options?.part ?? "spaces";
     const persist = !checking();
     if (this.part === "spaces") {
@@ -105,22 +133,17 @@ export default class StudioSide extends View {
     const zoom = settings()?.zoom ?? 1;
     const sidebarW = width ?? DEFAULT_SIDEBAR_WIDTH;
     const popupW = Math.max(264, Math.min(312, Math.round(sidebarW - 16)));
-    const yLogical = inTop
-      ? 44
-      : e?.position
-        ? Math.round(e.position.y / zoom + 18)
-        : 84;
+    const yLogical = inTop ? 44 : e?.position ? Math.round(e.position.y / zoom + 18) : 84;
     const at = { x: Math.round(8 * zoom), y: Math.round(yLogical * zoom) };
 
     const spaceProjectMap = this.spaces?.spaceProjectMap ?? getSpaceProjectMap();
     const projectCount = buildProjectsList(spaceProjectMap, spaces(), agents()).length;
     const contentHeight = projectCount > 0 ? 143 + projectCount * 38 : 206;
-    const measuredWindowH = typeof shared(WIN_HEIGHT_KEY) === "number"
-      ? shared(WIN_HEIGHT_KEY)
-      : (panelHeights.spaces + panelHeights.agents + 80);
-    const maxHeight = measuredWindowH > 260
-      ? Math.max(220, Math.floor(measuredWindowH - yLogical - 12))
-      : 720;
+    const measuredWindowH =
+      typeof shared(WIN_HEIGHT_KEY) === "number"
+        ? shared(WIN_HEIGHT_KEY)
+        : panelHeights.spaces + panelHeights.agents + 80;
+    const maxHeight = measuredWindowH > 260 ? Math.max(220, Math.floor(measuredWindowH - yLogical - 12)) : 720;
     const popupH = Math.min(contentHeight, maxHeight);
 
     const id = openOverlay({
@@ -148,8 +171,9 @@ export default class StudioSide extends View {
     const proj = this.activeProject(map);
     const allSpaces = spaces();
     if (proj) {
-      const targetSpace = allSpaces.find(s => s.active && map[s.id]?.key === proj.key)
-        ?? allSpaces.find(s => map[s.id]?.key === proj.key);
+      const targetSpace =
+        allSpaces.find(s => s.active && map[s.id]?.key === proj.key) ??
+        allSpaces.find(s => map[s.id]?.key === proj.key);
       openOverlay({
         mod: "worktree",
         kind: "dialog",
@@ -174,9 +198,20 @@ export default class StudioSide extends View {
   }
 
   button(t, id, glyph, label, action) {
-    return h_flex().id(id).size(26).flex_none().items_center().justify_center().rounded(7)
-      .text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground)).cursor_pointer().tooltip(label)
-      .on_mouse_down("left", (_e, cx) => cx.stop_propagation()).on_click(action).child(icon(glyph, 15));
+    return h_flex()
+      .id(id)
+      .size(26)
+      .flex_none()
+      .items_center()
+      .justify_center()
+      .rounded(7)
+      .text_color(t.dim)
+      .hover(s => s.bg(t.hover).text_color(t.foreground))
+      .cursor_pointer()
+      .tooltip(label)
+      .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
+      .on_click(action)
+      .child(icon(glyph, 15));
   }
 
   filterTrigger(t, activeProj, width, compact = false) {
@@ -199,7 +234,7 @@ export default class StudioSide extends View {
       .when(!activeProj, el => el.text_color(t.muted))
       .hover(s => s.bg(t.selected).text_color(t.foreground))
       .on_mouse_down("left", stop)
-      .on_click((e) => this.openProjectPicker(e, width, false))
+      .on_click(e => this.openProjectPicker(e, width, false))
       .on_mouse_down("right", (_e, cx) => {
         cx.stop_propagation();
         if (activeProj) selectProjectFilter(null, { autoSwitch: false });
@@ -316,7 +351,11 @@ export default class StudioSide extends View {
     }
     if (hasLights) {
       return showToggle
-        ? h_flex().size_full().pr(8).items_center().justify_end()
+        ? h_flex()
+            .size_full()
+            .pr(8)
+            .items_center()
+            .justify_end()
             .child(this.button(t, "sheet-sidebar-toggle", "sidebar", toggleLabel, toggleSidebar))
         : h_flex().size_full();
     }
@@ -332,38 +371,60 @@ export default class StudioSide extends View {
       if (!first) return;
       jumpToCrossProjectAgent(first.agent, first.project);
     };
-    return h_flex().flex_1().min_w(0).gap(6).items_center()
+    return h_flex()
+      .flex_1()
+      .min_w(0)
+      .gap(6)
+      .items_center()
       .child(div().flex_none().child("Agents"))
-      .when(scoped.length > 0, el => el.child(
-        div().flex_none().px(5).h(16).flex().items_center().rounded(8).bg(t.raised).text_size(10).text_color(t.dim).child(String(scoped.length)),
-      ))
-      .when(blockedCount > 0, el => el.child(
-        div().flex_none().text_size(11).font_medium().text_color(t.blocked).child(`${blockedCount} needs you`),
-      ))
-      .when(doneCount > 0, el => el.child(
-        div().flex_none().text_size(11).font_medium().text_color(t.done).child(`${doneCount} unread`),
-      ))
-      .when(otherBlocked.length > 0, el => el.child(
-        h_flex()
-          .id("studio-other-blocked")
-          .flex_none()
-          .h(18)
-          .px(6)
-          .gap(4)
-          .rounded(9)
-          .items_center()
-          .bg(t.blocked + "22")
-          .border_1()
-          .border_color(t.blocked + "44")
-          .text_size(10)
-          .font_semibold()
-          .text_color(t.blocked)
-          .cursor_pointer()
-          .hover(s => s.bg(t.blocked + "33"))
-          .tooltip(`${otherBlocked.length} agent${otherBlocked.length === 1 ? "" : "s"} need attention in other projects`)
-          .on_click(jumpOther)
-          .child(`! ${otherBlocked.length} other`),
-      ));
+      .when(scoped.length > 0, el =>
+        el.child(
+          div()
+            .flex_none()
+            .px(5)
+            .h(16)
+            .flex()
+            .items_center()
+            .rounded(8)
+            .bg(t.raised)
+            .text_size(10)
+            .text_color(t.dim)
+            .child(String(scoped.length)),
+        ),
+      )
+      .when(blockedCount > 0, el =>
+        el.child(
+          div().flex_none().text_size(11).font_medium().text_color(t.blocked).child(`${blockedCount} needs you`),
+        ),
+      )
+      .when(doneCount > 0, el =>
+        el.child(div().flex_none().text_size(11).font_medium().text_color(t.done).child(`${doneCount} unread`)),
+      )
+      .when(otherBlocked.length > 0, el =>
+        el.child(
+          h_flex()
+            .id("studio-other-blocked")
+            .flex_none()
+            .h(18)
+            .px(6)
+            .gap(4)
+            .rounded(9)
+            .items_center()
+            .bg(t.blocked + "22")
+            .border_1()
+            .border_color(t.blocked + "44")
+            .text_size(10)
+            .font_semibold()
+            .text_color(t.blocked)
+            .cursor_pointer()
+            .hover(s => s.bg(t.blocked + "33"))
+            .tooltip(
+              `${otherBlocked.length} agent${otherBlocked.length === 1 ? "" : "s"} need attention in other projects`,
+            )
+            .on_click(jumpOther)
+            .child(`! ${otherBlocked.length} other`),
+        ),
+      );
   }
 
   returnBar(t) {
@@ -414,27 +475,62 @@ export default class StudioSide extends View {
   }
 
   heading(t, title) {
-    return h_flex().h(28).flex_none().px(8).items_center().justify_between()
-      .text_size(11.5).font_medium().text_color(t.dim).child(title);
+    return h_flex()
+      .h(28)
+      .flex_none()
+      .px(8)
+      .items_center()
+      .justify_between()
+      .text_size(11.5)
+      .font_medium()
+      .text_color(t.dim)
+      .child(title);
   }
 
   footer(t, narrow) {
     const machine = spaces().find(s => s.active)?.machine ?? null;
     const label = machine ?? "This computer";
-    const openMachines = () => openOverlay({ mod: "studio-side", kind: "popup", width: 220, height: 320,
-      props: { menu: "machines" } });
+    const openMachines = () =>
+      openOverlay({ mod: "studio-side", kind: "popup", width: 220, height: 320, props: { menu: "machines" } });
     const { app, mode } = updates();
     const settingsBtn = this.button(t, "sheet-settings", "settings", "Settings", () => run("app.settings"))
-      .relative().when(Boolean(app.ready || (app.available && !(mode === "auto" && app.downloading))), el => el.child(div().absolute().top(3).right(3).size(5).rounded_full().bg(t.accent)));
-    if (narrow) return h_flex().size_full().items_center().justify_center()
-      .child(this.button(t, "sheet-machines", machine ? "server" : "monitor", label, openMachines).w(22))
-      .child(settingsBtn.w(22));
+      .relative()
+      .when(Boolean(app.ready || (app.available && !(mode === "auto" && app.downloading))), el =>
+        el.child(div().absolute().top(3).right(3).size(5).rounded_full().bg(t.accent)),
+      );
+    if (narrow)
+      return h_flex()
+        .size_full()
+        .items_center()
+        .justify_center()
+        .child(this.button(t, "sheet-machines", machine ? "server" : "monitor", label, openMachines).w(22))
+        .child(settingsBtn.w(22));
 
-    return h_flex().size_full().px(8).items_center().justify_between().border_t(1).border_color(t.border)
-      .child(h_flex().id("sheet-machines").h(28).min_w(0).px(8).gap(8).items_center().rounded(7)
-        .text_size(12.5).text_color(t.muted).hover(s => s.bg(t.hover).text_color(t.foreground)).cursor_pointer().on_click(openMachines)
-        .child(icon(machine ? "server" : "monitor", 14.5))
-        .child(div().min_w(0).truncate().child(label)).child(icon("chevron-down", 12)))
+    return h_flex()
+      .size_full()
+      .px(8)
+      .items_center()
+      .justify_between()
+      .border_t(1)
+      .border_color(t.border)
+      .child(
+        h_flex()
+          .id("sheet-machines")
+          .h(28)
+          .min_w(0)
+          .px(8)
+          .gap(8)
+          .items_center()
+          .rounded(7)
+          .text_size(12.5)
+          .text_color(t.muted)
+          .hover(s => s.bg(t.hover).text_color(t.foreground))
+          .cursor_pointer()
+          .on_click(openMachines)
+          .child(icon(machine ? "server" : "monitor", 14.5))
+          .child(div().min_w(0).truncate().child(label))
+          .child(icon("chevron-down", 12)),
+      )
       .child(settingsBtn);
   }
 
@@ -463,49 +559,75 @@ export default class StudioSide extends View {
     const visibleCount = activeProj ? activeProj.spaceCount : allSpaces.length;
     const spacesHeadingTitle = narrow
       ? ""
-      : h_flex().min_w(0).gap(6).items_center()
+      : h_flex()
+          .min_w(0)
+          .gap(6)
+          .items_center()
           .child("Spaces")
-          .when(visibleCount > 0, el => el.child(
-            div().flex_none().px(5).h(16).flex().items_center().rounded(8).bg(t.raised).text_size(10).text_color(t.dim).child(String(visibleCount)),
-          ));
+          .when(visibleCount > 0, el =>
+            el.child(
+              div()
+                .flex_none()
+                .px(5)
+                .h(16)
+                .flex()
+                .items_center()
+                .rounded(8)
+                .bg(t.raised)
+                .text_size(10)
+                .text_color(t.dim)
+                .child(String(visibleCount)),
+            ),
+          );
 
     const spacesHeadingRight = narrow
-      ? this.button(
-          t,
-          "sheet-new-space",
-          "plus",
-          activeProj ? `New space in ${activeProj.name}` : "New space",
-          () => this.newSpaceAction(),
+      ? this.button(t, "sheet-new-space", "plus", activeProj ? `New space in ${activeProj.name}` : "New space", () =>
+          this.newSpaceAction(),
         )
-      : h_flex().gap(2).items_center().flex_none()
-          .when(Boolean(activeProj), el => el.child(
-            h_flex()
-              .id("studio-clear-project-chip")
-              .h(22)
-              .px(6)
-              .rounded(6)
-              .items_center()
-              .text_size(11)
-              .text_color(t.dim)
-              .hover(s => s.bg(t.hover).text_color(t.foreground))
-              .cursor_pointer()
-              .tooltip("Show all projects")
-              .on_click(() => selectProjectFilter(null, { autoSwitch: false }))
-              .child("All"),
-          ));
+      : h_flex()
+          .gap(2)
+          .items_center()
+          .flex_none()
+          .when(Boolean(activeProj), el =>
+            el.child(
+              h_flex()
+                .id("studio-clear-project-chip")
+                .h(22)
+                .px(6)
+                .rounded(6)
+                .items_center()
+                .text_size(11)
+                .text_color(t.dim)
+                .hover(s => s.bg(t.hover).text_color(t.foreground))
+                .cursor_pointer()
+                .tooltip("Show all projects")
+                .on_click(() => selectProjectFilter(null, { autoSwitch: false }))
+                .child("All"),
+            ),
+          );
 
     const hasLights = mac && !window()?.fullscreen;
-    return v_flex().id("studio-spaces-root").size_full().min_h(0).text_size(13)
-      .on_size_change((size) => {
+    return v_flex()
+      .id("studio-spaces-root")
+      .size_full()
+      .min_h(0)
+      .text_size(13)
+      .on_size_change(size => {
         recordPanelHeight("spaces", size.height / (settings()?.zoom ?? 1));
       })
       .on_window_mouse_move((e, cx) => {
         if (e.pressed_button !== "left") this.cancelSpaceDrag(cx);
       })
       .when(!narrow && hasLights, el => el.child(this.projectToolbar(t, width, activeProj, false, false)))
-      .when(narrow, el => el.child(
-        h_flex().flex_none().pb(4).justify_center().child(this.filterTrigger(t, activeProj, width, true)),
-      ))
+      .when(narrow, el =>
+        el.child(
+          h_flex()
+            .flex_none()
+            .pb(4)
+            .justify_center()
+            .child(this.filterTrigger(t, activeProj, width, true)),
+        ),
+      )
       .child(
         this.heading(t, spacesHeadingTitle)
           .mx(narrow ? 0 : 4)
@@ -538,23 +660,43 @@ export default class StudioSide extends View {
     const grouped = groupedBySpace();
     const { visible, otherBlocked, filtered, scope } = partitionAgentsByProject(agents());
     const returnBanner = narrow ? null : this.returnBar(t);
-    const sort = this.button(t, "sheet-agent-sort", grouped ? "layers" : "clock",
+    const sort = this.button(
+      t,
+      "sheet-agent-sort",
+      grouped ? "layers" : "clock",
       `Sort agents: ${grouped ? "Grouped by space" : "Priority"}`,
-      () => openOverlay({ mod: "agents", kind: "popup", width: 200, height: 140, props: { sortMenu: true } }));
+      () => openOverlay({ mod: "agents", kind: "popup", width: 200, height: 140, props: { sortMenu: true } }),
+    );
 
-    return v_flex().id("studio-agents-root").size_full().min_h(0).text_size(13)
-      .on_size_change((size) => {
+    return v_flex()
+      .id("studio-agents-root")
+      .size_full()
+      .min_h(0)
+      .text_size(13)
+      .on_size_change(size => {
         recordPanelHeight("agents", size.height / (settings()?.zoom ?? 1));
       })
-      .when(!narrow, el => el.child(
-        this.heading(t, this.agentsHeading(t, visible, otherBlocked)).mx(4).mt(6).child(sort),
-      ))
+      .when(!narrow, el =>
+        el.child(
+          this.heading(t, this.agentsHeading(t, visible, otherBlocked))
+            .mx(4)
+            .mt(6)
+            .child(sort),
+        ),
+      )
       .when(Boolean(returnBanner), el => el.child(returnBanner))
-      .when(!narrow && visible.length === 0, el => el.child(
-        div().px(14).pt(6).text_size(12).line_height("18px").text_color(t.dim)
-          .tooltip("Older versions and agents inside tmux may not report it.")
-          .child(filtered && scope === "project" ? "No active agents in this project." : "No active agents."),
-      ))
+      .when(!narrow && visible.length === 0, el =>
+        el.child(
+          div()
+            .px(14)
+            .pt(6)
+            .text_size(12)
+            .line_height("18px")
+            .text_color(t.dim)
+            .tooltip("Older versions and agents inside tmux may not report it.")
+            .child(filtered && scope === "project" ? "No active agents in this project." : "No active agents."),
+        ),
+      )
       .child(
         v_flex()
           .id("sheet-agents")
@@ -568,9 +710,24 @@ export default class StudioSide extends View {
           .mode("hover")
           .children(this.agents.rows(t, narrow, visible)),
       )
-      .when(narrow, el => el.child(h_flex().h(28).flex_none().items_center().justify_center()
-        .child(div().id("sheet-agents-expand").text_color(t.dim).hover(s => s.text_color(t.foreground)).tooltip("Expand sidebar")
-          .on_click(toggleSidebar).child("»"))));
+      .when(narrow, el =>
+        el.child(
+          h_flex()
+            .h(28)
+            .flex_none()
+            .items_center()
+            .justify_center()
+            .child(
+              div()
+                .id("sheet-agents-expand")
+                .text_color(t.dim)
+                .hover(s => s.text_color(t.foreground))
+                .tooltip("Expand sidebar")
+                .on_click(toggleSidebar)
+                .child("»"),
+            ),
+        ),
+      );
   }
 
   render() {
@@ -583,10 +740,14 @@ export default class StudioSide extends View {
     const narrow = !expanded(width);
     if (this.part === "top") rememberWidth(root, node);
     switch (this.part) {
-      case "top": return this.top(t, narrow, window()?.platform === "macos", width);
-      case "foot": return this.footer(t, narrow);
-      case "agents": return this.agents ? this.agentList(t, narrow) : div().size_full();
-      default: return this.spaces ? this.spaceList(t, narrow, window()?.platform === "macos", width) : div().size_full();
+      case "top":
+        return this.top(t, narrow, window()?.platform === "macos", width);
+      case "foot":
+        return this.footer(t, narrow);
+      case "agents":
+        return this.agents ? this.agentList(t, narrow) : div().size_full();
+      default:
+        return this.spaces ? this.spaceList(t, narrow, window()?.platform === "macos", width) : div().size_full();
     }
   }
 }

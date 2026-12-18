@@ -66,43 +66,50 @@ test("per-agent unframing handles Codex, OpenCode, Grok, Pi, omp, and DeepSeek H
     unframeAgentTitle("[ ! ] Action Required | Refactor auth | herdr-plugins", "codex", "herdr-plugins"),
     { text: "Refactor auth", framed: true, declined: false },
   );
-  assert.deepEqual(
-    unframeAgentTitle("● ⠋ Fix cache | my-repo", "codex", "my-repo"),
-    { text: "Fix cache", framed: true, declined: false },
-  );
+  assert.deepEqual(unframeAgentTitle("● ⠋ Fix cache | my-repo", "codex", "my-repo"), {
+    text: "Fix cache",
+    framed: true,
+    declined: false,
+  });
   assert.equal(unframeAgentTitle("herdr-plugins", "codex", "herdr-plugins").declined, true);
 
-  assert.deepEqual(
-    unframeAgentTitle("OC | Add dark mode", "opencode", "app"),
-    { text: "Add dark mode", framed: true, declined: false },
-  );
+  assert.deepEqual(unframeAgentTitle("OC | Add dark mode", "opencode", "app"), {
+    text: "Add dark mode",
+    framed: true,
+    declined: false,
+  });
   assert.equal(unframeAgentTitle("OpenCode", "opencode", "app").declined, true);
 
-  assert.deepEqual(
-    unframeAgentTitle("⠹ - Thinking - Implement OAuth - grok", "grok", "app"),
-    { text: "Implement OAuth", framed: true, declined: false },
-  );
-  assert.deepEqual(
-    unframeAgentTitle("Implement OAuth - grok", "grok", "app"),
-    { text: "Implement OAuth", framed: true, declined: false },
-  );
+  assert.deepEqual(unframeAgentTitle("⠹ - Thinking - Implement OAuth - grok", "grok", "app"), {
+    text: "Implement OAuth",
+    framed: true,
+    declined: false,
+  });
+  assert.deepEqual(unframeAgentTitle("Implement OAuth - grok", "grok", "app"), {
+    text: "Implement OAuth",
+    framed: true,
+    declined: false,
+  });
 
   assert.equal(unframeAgentTitle("π - herdr-plugins", "pi", "herdr-plugins").declined, true);
-  assert.deepEqual(
-    unframeAgentTitle("π - Refactor parser - herdr-plugins", "pi", "herdr-plugins"),
-    { text: "Refactor parser", framed: true, declined: false },
-  );
+  assert.deepEqual(unframeAgentTitle("π - Refactor parser - herdr-plugins", "pi", "herdr-plugins"), {
+    text: "Refactor parser",
+    framed: true,
+    declined: false,
+  });
 
-  assert.deepEqual(
-    unframeAgentTitle("π ⠋ Fix sidebar", "omp", "herdr-plugins"),
-    { text: "Fix sidebar", framed: true, declined: false },
-  );
+  assert.deepEqual(unframeAgentTitle("π ⠋ Fix sidebar", "omp", "herdr-plugins"), {
+    text: "Fix sidebar",
+    framed: true,
+    declined: false,
+  });
   assert.equal(unframeAgentTitle("π > herdr-plugins", "omp", "herdr-plugins").declined, true);
 
-  assert.deepEqual(
-    unframeAgentTitle("✦ 🐋 Build title engine", "dsh-tui", "app"),
-    { text: "Build title engine", framed: true, declined: false },
-  );
+  assert.deepEqual(unframeAgentTitle("✦ 🐋 Build title engine", "dsh-tui", "app"), {
+    text: "Build title engine",
+    framed: true,
+    declined: false,
+  });
   assert.equal(unframeAgentTitle("✦ 🐋", "dsh-tui", "app").declined, true);
 });
 
@@ -143,7 +150,10 @@ test("shortenBranch skips trunks, extracts tracker keys, and trims long branches
 });
 
 test("parseSshHost skips flags with arguments and drops user@", () => {
-  assert.equal(parseSshHost(["ssh", "-p", "2222", "-i", "~/.ssh/id", "deploy@prod-01", "tail", "-f", "/var/log/syslog"]), "prod-01");
+  assert.equal(
+    parseSshHost(["ssh", "-p", "2222", "-i", "~/.ssh/id", "deploy@prod-01", "tail", "-f", "/var/log/syslog"]),
+    "prod-01",
+  );
   assert.equal(parseSshHost(["ssh", "-A", "devbox"]), "devbox");
 });
 
@@ -155,7 +165,12 @@ test("resolveTabLabel handles manual names, editors, SSH, and plain shells", () 
   assert.equal(
     resolveTabLabel(
       { id: "tb1", name: "My Custom Tab", named: true },
-      { terminal: "t1", title: "Fix auth", cwd: "/Users/dev/app", program: { key: "claude", name: "Claude Code", agent: true } },
+      {
+        terminal: "t1",
+        title: "Fix auth",
+        cwd: "/Users/dev/app",
+        program: { key: "claude", name: "Claude Code", agent: true },
+      },
       emptyMap,
       emptyCache,
     ),
@@ -166,7 +181,12 @@ test("resolveTabLabel handles manual names, editors, SSH, and plain shells", () 
   assert.equal(
     resolveTabLabel(
       { id: "tb2", name: "Claude Code", named: true },
-      { terminal: "t2", title: "✳ Fix auth race", cwd: "/Users/dev/app", program: { key: "claude", name: "Claude Code", agent: true } },
+      {
+        terminal: "t2",
+        title: "✳ Fix auth race",
+        cwd: "/Users/dev/app",
+        program: { key: "claude", name: "Claude Code", agent: true },
+      },
       emptyMap,
       emptyCache,
     ),
@@ -177,7 +197,12 @@ test("resolveTabLabel handles manual names, editors, SSH, and plain shells", () 
   assert.equal(
     resolveTabLabel(
       { id: "tb3", name: "1", named: false },
-      { terminal: "t3", title: "auth.ts (~/Projects/app/src) - Nvim", cwd: "/Users/dev/app", program: { key: "nvim", name: "Neovim", agent: false, shell: false } },
+      {
+        terminal: "t3",
+        title: "auth.ts (~/Projects/app/src) - Nvim",
+        cwd: "/Users/dev/app",
+        program: { key: "nvim", name: "Neovim", agent: false, shell: false },
+      },
       emptyMap,
       emptyCache,
     ),
@@ -191,7 +216,13 @@ test("resolveTabLabel handles manual names, editors, SSH, and plain shells", () 
   assert.equal(
     resolveTabLabel(
       { id: "tb4", name: "1", named: false },
-      { terminal: "t4", title: "ssh root@prod-01", cwd: "/Users/dev/app", branch: "feat/x", program: { key: "ssh", name: "ssh", agent: false, shell: false } },
+      {
+        terminal: "t4",
+        title: "ssh root@prod-01",
+        cwd: "/Users/dev/app",
+        branch: "feat/x",
+        program: { key: "ssh", name: "ssh", agent: false, shell: false },
+      },
       sshMap,
       emptyCache,
     ),
@@ -202,7 +233,13 @@ test("resolveTabLabel handles manual names, editors, SSH, and plain shells", () 
   assert.equal(
     resolveTabLabel(
       { id: "tb5", name: "1", named: false },
-      { terminal: "t5", title: "zhiqiang@MacBook: ~/Projects/herdr-plugins", cwd: "/Users/zhiqiang/Projects/herdr-plugins", branch: "feature/MC-13675-tabs", program: { key: "zsh", name: "zsh", agent: false, shell: true } },
+      {
+        terminal: "t5",
+        title: "zhiqiang@MacBook: ~/Projects/herdr-plugins",
+        cwd: "/Users/zhiqiang/Projects/herdr-plugins",
+        branch: "feature/MC-13675-tabs",
+        program: { key: "zsh", name: "zsh", agent: false, shell: true },
+      },
       emptyMap,
       emptyCache,
     ),
@@ -213,7 +250,13 @@ test("resolveTabLabel handles manual names, editors, SSH, and plain shells", () 
   assert.equal(
     resolveTabLabel(
       { id: "tb6", name: "1", named: false },
-      { terminal: "t6", title: "~", cwd: "/Users/zhiqiang/.herdr/worktrees/app/feat-oauth", branch: "feat-oauth", program: { key: "zsh", name: "zsh", agent: false, shell: true } },
+      {
+        terminal: "t6",
+        title: "~",
+        cwd: "/Users/zhiqiang/.herdr/worktrees/app/feat-oauth",
+        branch: "feat-oauth",
+        program: { key: "zsh", name: "zsh", agent: false, shell: true },
+      },
       emptyMap,
       emptyCache,
     ),
@@ -224,7 +267,13 @@ test("resolveTabLabel handles manual names, editors, SSH, and plain shells", () 
   assert.equal(
     resolveTabLabel(
       { id: "tb7", name: "1", named: false },
-      { terminal: "t7", title: "~", cwd: "/Users/zhiqiang", branch: null, program: { key: "zsh", name: "zsh", agent: false, shell: true } },
+      {
+        terminal: "t7",
+        title: "~",
+        cwd: "/Users/zhiqiang",
+        branch: null,
+        program: { key: "zsh", name: "zsh", agent: false, shell: true },
+      },
       emptyMap,
       emptyCache,
     ),

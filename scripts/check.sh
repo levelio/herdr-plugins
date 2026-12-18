@@ -1,11 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Validate every mod under plugins/ using `herdr-app check`
-# and run unit tests under tests/ when Node.js is available.
+# Lint and check formatting, run the unit tests under tests/ when Node.js is
+# available, then validate every mod under plugins/ using `herdr-app check`.
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 checked=0
+
+if [[ -x "$REPO_ROOT/node_modules/.bin/eslint" ]]; then
+  echo "running eslint"
+  (cd "$REPO_ROOT" && ./node_modules/.bin/eslint .)
+  echo "checking formatting"
+  (cd "$REPO_ROOT" && ./node_modules/.bin/prettier --check .)
+else
+  echo "note: node_modules not installed; skipping lint and format checks (run: npm install)"
+fi
 
 if command -v node >/dev/null 2>&1 && [[ -d "$REPO_ROOT/tests" ]]; then
   echo "running unit tests"

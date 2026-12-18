@@ -119,7 +119,7 @@ herdr-plugins/
 ```
 
 ```bash
-# Validate every mod in the repository with herdr-app check
+# Lint, check formatting, run the unit tests and validate every mod with herdr-app check
 ./scripts/check.sh
 
 # Sync local edits into ~/.config/herdr-app (triggers Herdr live hot-reload)
@@ -129,12 +129,28 @@ herdr-plugins/
 ./scripts/install.sh --link studio
 ```
 
+### Lint and Format
+
+Mods stay plain JavaScript (Herdr only loads `main.js`), so ESLint checks code quality and Prettier handles formatting, line wrapping included. Both need Node `^20.19.0 || ^22.13.0 || >=24` and a one-time `npm install`:
+
+```bash
+npm install
+npm run lint            # eslint .
+npm run lint:fix        # eslint . --fix
+npm run format          # prettier --write .
+npm run format:check    # prettier --check .
+```
+
+- `./scripts/check.sh` runs `lint` and `format:check` before the unit tests.
+- Prettier formats JavaScript only. Layouts, `mod.json`, `keys.json`, docs and the generated `gpui-kit.d.ts` are left alone; see `.prettierignore`.
+- `eslint.config.js` declares the globals the Herdr runtime provides (`localStorage`, `console`, `fetch`, ...), so `no-undef` works without stub modules.
+
 ### Adding a New Mod or Layout
 
 1. Create a new folder `plugins/<name>/`.
 2. Add `plugins/<name>/mods/<name>/` (and `plugins/<name>/layouts/<name>.json` if it is a Layout, plus `plugins/<name>/keys.json` if it needs shortcut bindings).
 3. Add `plugins/<name>/RECIPE.md`.
-4. Run `./scripts/check.sh` to verify all mods load cleanly.
+4. Run `npm run format`, then `./scripts/check.sh` (lint, formatting, unit tests and `herdr-app check`).
 
 ## License
 
