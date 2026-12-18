@@ -1,0 +1,16 @@
+{
+  "place": "none",
+  "title": "Studio sidebar",
+  "palette": [
+    {
+      "title": "Switch project filter",
+      "command": "studio-side.project-picker",
+      "words": "project filter group spaces"
+    },
+    {
+      "title": "Return to previous project",
+      "command": "studio-side.return-back",
+      "words": "return back previous project agent"
+    }
+  ]
+}
