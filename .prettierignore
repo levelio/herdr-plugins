@@ -1,0 +1,11 @@
+# Written by Herdr on every run. Never reformat.
+*.d.ts
+
+# Only JavaScript source is formatted. Layouts, manifests, key bindings and
+# docs keep their own layout.
+*.json
+*.md
+*.yaml
+*.yml
+*.css
+*.html
