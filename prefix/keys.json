@@ -1,0 +1,8 @@
+{
+  "global": {
+    "ctrl-b": "mod.open:prefix"
+  },
+  "terminal": {
+    "ctrl-b": "mod.open:prefix"
+  }
+}

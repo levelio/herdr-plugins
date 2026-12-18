@@ -1,0 +1,34 @@
+{
+  "layouts": {
+    "main": {
+      "pane_gaps": "off",
+      "sidebar_button": "rail",
+      "space_marks": "color",
+      "helpers": "show"
+    },
+    "main-auto-title": {
+      "pane_gaps": "off",
+      "sidebar_button": "rail",
+      "space_marks": "color",
+      "helpers": "show"
+    },
+    "studio": {
+      "pane_gaps": "off",
+      "show_files": false
+    }
+  },
+  "zoom": 1.1,
+  "sounds": {
+    "enabled": false
+  },
+  "font": "Iosevka Nerd Font Propo",
+  "font_size": 14,
+  "font_ligatures": false,
+  "terminal_rtl": false,
+  "terminal_line_height": 1,
+  "terminal_cell_width": 1,
+  "terminal_scroll_speed": 1,
+  "ui_font": "Iosevka Nerd Font Propo",
+  "minimum_contrast": 1,
+  "appearance": "dark"
+}
