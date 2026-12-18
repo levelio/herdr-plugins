@@ -1,0 +1,5 @@
+{
+  "layout:studio": {
+    "cmd-p": "studio-tabs.go-to"
+  }
+}

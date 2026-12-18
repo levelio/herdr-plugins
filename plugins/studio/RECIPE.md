@@ -15,6 +15,7 @@ A multi-project terminal workspace layout for Herdr with a T3 Code–inspired pr
   - **Footer (`34px`):** Machine switcher (`This computer` / remote hosts) and Settings button with update indicator dot.
 - **Right work area:**
   - **Tab bar (`46px`):** Floating `30px` pill tabs (`rounded(8)`) aligned flush-left with the terminal card when `Pane gaps` is `4`/`8`/`12`, or curved-foot attached sheet tabs when `Pane gaps` is `Off`. Includes OSC 7501 `report.msg` live title fallback for agents whose OSC title stays generic, plus optional `Files` / `Changes` panel toggles.
+  - **Go to… (`Cmd+P`):** Drops from the top of the window like Herdr's own picker, but every tab row carries the title the tab bar shows (agent topic, `folder › branch`, program) instead of Herdr's `1`, `2`, `3`. Spaces with something going on come first (blocked before the rest), quiet spaces fold into one `earlier` row, and `new tab` / `new space` / `new space on <machine>` close the list.
   - **Main sheet:** `12px` rounded terminal cards (`4px` gap by default) with `sheet-pane` headers and collapsible `Files` / `Changes` stack panel.
 
 ## How it behaves
@@ -34,6 +35,7 @@ A multi-project terminal workspace layout for Herdr with a T3 Code–inspired pr
 - **Last-space memory:** Switching between projects automatically restores the last active space (including worktrees) you were working in for each project, persisted in `shared("studio.lastSpaceByProject")`.
 - **Cross-project jump & return loop:** Clicking an agent belonging to another project switches the project filter to that project, focuses its pane, and records your home project & pane in `shared("studio.returnTo")`. Consecutive jumps (`A → B → C`) preserve `A` as the return anchor. Click the **Back to `A`** bar (or run `Return to previous project` / `studio-side.return-back`) to restore both project filter and exact pane.
 - **Layout options (`Settings > Look`):** `Pane gaps` (`Off`/`4`/`8`/`12`), `Show Files button`, `Sidebar toggle button`, `Sidebar button` (`Fold to rail`/`Hide`), `Space marks` (`Color`/`Letter`), `Agents scope` (`Smart`/`Active project`/`All projects`), and `Helpers` (`Show`/`Folded`).
+- **Go to… (`Cmd+P`):** [`keys.json`](./keys.json) binds `layout:studio` → `studio-tabs.go-to`, so it replaces Herdr's picker (`mod.open:picker`, the `global` binding) only while the `studio` layout shows; other layouts keep Herdr's. The tab bar copy of `studio-tabs` listens for `go-to` with `nextCommand()`, opens the overlay centered like Herdr's picker (`640px` wide, `40px` below the top, sized to its rows), and closes it when the command arrives again. Keyboard: type to filter by title, space name, tab name or agent; `↑`/`↓` move, `Enter` jumps, `Ctrl+D` closes the selected tab, `Esc` leaves. It opens on the current tab, and tabs that resolved to the same title show their position to stay told apart.
 
 ## Built from
 
@@ -43,10 +45,11 @@ A multi-project terminal workspace layout for Herdr with a T3 Code–inspired pr
   - `work` (`column`): `tabs` (`studio-tabs`, `46px`), `work-body` (`sheet-left-margin`, `sheet` containing `main` tab block with `sheet-pane` header and collapsible `panel` stack for `files` / `changes`, `sheet-right-margin`), `work-bottom` (`8px`)
 - **Custom mods:**
   - `mods/studio-side/` (`main.js`, `projects.js`, `projectOrder.js`, `spaces.js`, `agents.js`, `menus.js`, `sidebar.js`, `icons/{folder,folder-plus,compose}.svg`)
-  - `mods/studio-tabs/` (`main.js`, `sidebar.js`, `foot-{left,right}.svg`)
+  - `mods/studio-tabs/` (`main.js`, `sidebar.js`, `title.js`, `goTo.js`, `goToRows.js`, `foot-{left,right}.svg`)
+- **Keybinding:** `keys.json` (`layout:studio` → `{"cmd-p": "studio-tabs.go-to"}`), merged into `~/.config/herdr-app/keys.json` by `scripts/install.sh`. It names the macOS key only: on Linux or Windows bind `studio-tabs.go-to` to whatever key opens Herdr's picker there.
 - **Shipped mods & assets reused:** `sheet-pane`, `worktree`, `new-menu`, `menu`, `agents` (sort menu), `machine-add`, `files`, `changes`, and icons under `mods/workspace-chrome/`, `mods/pane/`, `mods/tabs/`, `mods/files/`, `mods/changes/`.
-- **Herdr APIs & commands:** `spaces()`, `panes()`, `agents()`, `terminals()`, `focused()`, `machines()`, `layout()`, `layoutOptions()`, `theme()`, `settings()`, `updates()`, `window()`, `shared()`/`setShared()`, `openOverlay()`/`closeOverlay()`, `pickFolder()`, `watchFolder()`, `exec("git", ...)`, `hc(["machine", "ls", "--json"])`, `hc(["label", ...])`, `nextCommand()`, `setAgentOrder()`, plus commands `space.new`, `space.select`, `space.move`, `space.rename`, `space.close`, `tab.select`, `tab.move`, `tab.rename`, `tab.close`, `tab.next`, `tab.prev`, `pane.focus`, `layout.show`, `layout.hide`, `layout.resize`, `layout.select`, `app.settings`, `mod.open`, `window.minimize`, `window.maximize`, `window.close`.
-- **Shared state keys:** `studio.projectFilter`, `studio.projects`, `studio.spaceProject`, `studio.lastSpaceByProject`, `studio.lastProjectAt`, `studio.returnTo`, `studio.picker`, `studio.winH`, plus Herdr's `space.colors`, `agents.sort`, `workspace.panels`, and `sidebar.width`.
+- **Herdr APIs & commands:** `spaces()`, `panes()`, `agents()`, `terminals()`, `focused()`, `machines()`, `layout()`, `layoutOptions()`, `theme()`, `settings()`, `updates()`, `window()`, `shared()`/`setShared()`, `openOverlay()`/`closeOverlay()`, `pickFolder()`, `watchFolder()`, `exec("git", ...)`, `hc(["machine", "ls", "--json"])`, `hc(["label", ...])`, `nextCommand()`, `setAgentOrder()`, plus commands `space.new`, `space.select`, `space.move`, `space.rename`, `space.close`, `tab.select`, `tab.move`, `tab.rename`, `tab.close`, `tab.new`, `tab.next`, `tab.prev`, `pane.focus`, `layout.show`, `layout.hide`, `layout.resize`, `layout.select`, `app.settings`, `mod.open`, `window.minimize`, `window.maximize`, `window.close`.
+- **Shared state keys:** `studio.projectFilter`, `studio.projects`, `studio.spaceProject`, `studio.lastSpaceByProject`, `studio.lastProjectAt`, `studio.returnTo`, `studio.picker`, `studio.goTo`, `studio.winH`, plus Herdr's `space.colors`, `agents.sort`, `workspace.panels`, and `sidebar.width`.
 
 ## Watch out
 
@@ -54,6 +57,8 @@ A multi-project terminal workspace layout for Herdr with a T3 Code–inspired pr
 - Project switcher toggle uses `shared("studio.picker")` together with `on_mouse_down_out` on `#studio-project-picker` because Herdr's popup backdrop dismisses on `mouse_down` before `on_click` reaches the trigger button.
 - Remote spaces rely on `git` being available on the remote machine for worktree grouping; non-Git folders fall back to `[machine, folder]` grouping.
 - On macOS, `preview.png` is not committed with personal workspaces—capture your own clean demo screenshot with `herdr-app shot plugins/studio/preview.png` before publishing.
+- `studio-tabs` picks one of three shapes in `init()`: the tab bar, the hidden-tabs menu (`props().hidden`) and the Go to… overlay (`props().menu === "goto"`). `props()` is `null` under `herdr-app check`, so read it as `props()?.…`; and only the tab bar copy may start the `nextCommand()` loop (behind `!checking()`), or the check strands script tasks.
+- Go to… toggles through `shared("studio.goTo")`: the overlay's `close()` hook clears its id, so close it with `closeOverlay` (or let Herdr) rather than dropping the id. `herdr-app do studio-tabs.go-to` opens the same overlay from a script, which is how to check it without pressing the key.
 
 ## Done when
 
@@ -63,3 +68,4 @@ A multi-project terminal workspace layout for Herdr with a T3 Code–inspired pr
 - Clicking the top project switcher toggles the picker popup open and closed; selecting a project filters Spaces into flush-left 2-line cards and restores the last active space for that project.
 - The project picker lists pinned projects first and otherwise the most recently used project on top: picking a project (or switching to a Space in another project, then reopening the picker) moves it above the other unpinned projects.
 - Clicking a `Working` / `Done` / `Needs you` agent from another project switches to that project, focuses its pane, and displays the `Back to <project>` bar that returns both project filter and exact pane on click.
+- With the `studio` layout showing, `Cmd+P` opens Studio's Go to… with tab rows titled like the tab bar (not `1`, `2`, `3`), starting on the current tab; pressing it again closes it, and in another layout `Cmd+P` still opens Herdr's picker.

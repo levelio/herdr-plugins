@@ -6,7 +6,7 @@ A personal collection of custom **Layouts**, **Mods**, and **config** for [Herdr
 
 | Package | Type | Description |
 |---|---|---|
-| [`plugins/studio/`](./plugins/studio) | Layout | **Herdr Studio** — Project-scoped Spaces with Git worktree grouping, T3 Code–style project switcher (pinned + recently used first), smart cross-project active Agents inbox with one-click Return anchor, and floating rounded tabs. |
+| [`plugins/studio/`](./plugins/studio) | Layout | **Herdr Studio** — Project-scoped Spaces with Git worktree grouping, T3 Code–style project switcher (pinned + recently used first), a Go to… on `Cmd+P` whose tab rows are titled like the tab bar, smart cross-project active Agents inbox with one-click Return anchor, and floating rounded tabs. |
 | [`plugins/auto-title/`](./plugins/auto-title) | Layout | **Herdr (Auto Title)** — Drop-in clone of Herdr's default `main` layout (`main-auto-title`, `sheet-side-auto`, `sheet-tabs-auto`) with OSC 7501 `report.msg` live title fallback for agents whose OSC title stays generic (e.g. `agy`). |
 | [`plugins/prefix/`](./plugins/prefix) | Mod | **Prefix** — The herdr TUI's prefix mode for the app: press `Ctrl+B`, then one key, to focus, swap, split, close, and zoom panes, switch and rename tabs and Spaces, or open the picker, Settings, and the keys dialog. Includes [`plugins/prefix/keys.json`](./plugins/prefix/keys.json). |
 | [`config/`](./config) | Config | Personal `settings.json` defaults (dark appearance, `Iosevka Nerd Font Propo` 14pt, zoom `1.1`, sounds off, and per-layout Look options). |
@@ -67,7 +67,7 @@ cd herdr-plugins
 What `./scripts/restore.sh` does:
 - Checks prerequisites (`Iosevka Nerd Font Propo`, `git >= 2.31`, Herdr first-run state, `herdr-app` / `hc`).
 - Copies all custom layouts and mods (`studio`, `auto-title`, `prefix`) into `~/.config/herdr-app`.
-- Merges package keybindings (`Ctrl+B` → `mod.open:prefix` in `global` & `terminal`) into `~/.config/herdr-app/keys.json` without overwriting your OS defaults.
+- Merges package keybindings (`Ctrl+B` → `mod.open:prefix` in `global` & `terminal`, and `Cmd+P` → `studio-tabs.go-to` in `layout:studio`) into `~/.config/herdr-app/keys.json` without overwriting your OS defaults.
 - Deep-merges [`config/settings.json`](./config/settings.json) into `~/.config/herdr-app/settings.json` while preserving machine-specific keys (`core`, `wsl`, `worktrees`). If `Iosevka Nerd Font Propo` is not installed yet, `font` and `ui_font` are safely omitted until you install the font and re-run.
 - Switches the running Herdr window to the `studio` layout (or prints the switch command if Herdr isn't open).
 
@@ -84,6 +84,7 @@ Useful flags:
 ## Notes & Gotchas
 
 - **`Ctrl+B` vs `tmux`:** `plugins/prefix/keys.json` binds `ctrl-b` in both `global` and `terminal` sections so it works even when a terminal pane is focused. If you use `tmux` inside Herdr with its default `Ctrl+B` prefix, pass `--no-keys` or rebind one of them.
+- **`Cmd+P` in `studio`:** `plugins/studio/keys.json` binds `cmd-p` in a `layout:studio` section, so `Cmd+P` opens Studio's Go to… (tab rows titled like the tab bar) only while the `studio` layout shows; other layouts keep Herdr's picker. The binding names the macOS key only — on Linux or Windows, bind `studio-tabs.go-to` to the key Herdr's picker uses there. Pass `--no-keys` to keep Herdr's picker everywhere.
 - **Machine-local state is intentionally not synced:**
   - `studio` pinned/added project folders (`shared.json` → `studio.projects`) contain local paths; on a new machine, open Spaces in your project directories or click `+ Add project` in the project switcher.
   - `herdr-anywhere` (`add-phone` mod + `cmd-shift-m`) is machine-specific; run `herdr-anywhere install-dialog` on the new machine if you pair a phone.
@@ -95,6 +96,7 @@ Install individual packages into `~/.config/herdr-app`:
 
 ```bash
 ./scripts/install.sh studio
+./scripts/install.sh studio     # also merges Cmd+P -> studio-tabs.go-to (layout:studio) into keys.json
 ./scripts/install.sh auto-title
 ./scripts/install.sh prefix     # also merges Ctrl+B into keys.json if it exists
 ```

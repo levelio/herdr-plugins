@@ -16,6 +16,9 @@ import {
   layout,
   layoutOptions,
   settings,
+  agents,
+  hc,
+  nextCommand,
 } from "herdr";
 import {
   SIDEBAR,
@@ -32,8 +35,13 @@ import {
   showSidebar,
 } from "./sidebar.js";
 import { loadReportTitles, syncReportTitles, pickTabLead, resolveTabLabel } from "./title.js";
+import { GoTo, GOTO_KEY } from "./goTo.js";
+import { buildGoToRows, goToHeight } from "./goToRows.js";
 
 const TAB_HEIGHT = 35;
+// Herdr's own picker: 640px wide, 40px below the top edge.
+const GO_TO_WIDTH = 640;
+const GO_TO_TOP = 40;
 
 function inkOn(hex) {
   const lin = v => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -72,6 +80,10 @@ function savedPanels() {
 export default class StudioTabs extends View {
   init(_props, cx) {
     this.reportTitles = loadReportTitles();
+    if (props()?.menu === "goto") {
+      this.goTo = new GoTo(cx, this.reportTitles, props().machines ?? []);
+      return;
+    }
     if (props()?.hidden) {
       this.menu = { ids: props().hidden, at: 0, focus: cx.focus_handle(), scroll: ScrollHandle.new() };
       this.menu.focus.focus();
@@ -83,6 +95,82 @@ export default class StudioTabs extends View {
     this.shown = [];
     this.widths = new Map();
     this.edges = { left: [], right: [] };
+    this.machines = [];
+    this.machinesAt = 0;
+    if (checking()) return;
+    this.loadMachines(cx);
+    cx.spawn(async cx => {
+      for (;;) {
+        if ((await nextCommand()) === "go-to") this.openGoTo(cx);
+      }
+    });
+  }
+
+  // Connected machines for the "new space on <machine>" rows, kept so the overlay can be
+  // sized before it opens; refreshed at most every 30s whenever Go to… opens.
+  loadMachines(cx) {
+    cx.spawn(async cx => {
+      try {
+        const r = await hc(["machine", "ls", "--json"]);
+        if (r.code === 0) {
+          this.machines = (JSON.parse(r.stdout).machines ?? [])
+            .filter(m => m.state === "connected" && !m.temporary)
+            .map(m => m.name);
+        }
+      } catch {}
+      this.machinesAt = Date.now();
+      cx.notify();
+    });
+  }
+
+  // Cmd+P while Go to… is up closes it; otherwise it opens centered like Herdr's picker,
+  // sized to the rows it starts with (the tab row spans the work area beside the sidebar).
+  openGoTo(cx) {
+    const state = shared(GOTO_KEY);
+    if (state?.id) {
+      setShared(GOTO_KEY, { id: null, closedAt: Date.now() });
+      closeOverlay(state.id);
+      return;
+    }
+    if (Date.now() - this.machinesAt > 30000) this.loadMachines(cx);
+    const zoom = settings()?.zoom ?? 1;
+    const sidebar = findNode(layout(), SIDEBAR.id);
+    const beside = !sidebar || sidebar.hidden ? 0 : (expanded(sidebar.size?.px) ? sidebar.size.px : railWidth()) * zoom;
+    const windowW = (Number.isFinite(this.rowWidth) ? this.rowWidth : 0) + beside;
+    const x = windowW > GO_TO_WIDTH * zoom ? (windowW - GO_TO_WIDTH * zoom) / 2 : 8 * zoom;
+    const byAddr = syncReportTitles(terminals(), this.reportTitles, false);
+    const allPanes = panes();
+    const titles = {};
+    for (const w of spaces()) {
+      for (const tab of w.tabs ?? [])
+        titles[tab.id] = resolveTabLabel(tab, pickTabLead(allPanes, tab.id), byAddr, this.reportTitles);
+    }
+    const rows = buildGoToRows({
+      spaces: spaces(),
+      agents: agents(),
+      terminals: terminals(),
+      titles,
+      machines: this.machines,
+    });
+    const winH = typeof shared("studio.winH") === "number" ? shared("studio.winH") : 720;
+    const height = Math.min(118 + goToHeight(rows), Math.max(240, winH - GO_TO_TOP - 12));
+    const id = openOverlay({
+      mod: "studio-tabs",
+      kind: "popup",
+      width: GO_TO_WIDTH,
+      height,
+      at: { x: Math.round(x), y: Math.round(GO_TO_TOP * zoom) },
+      props: { menu: "goto", machines: this.machines },
+    });
+    setShared(GOTO_KEY, { id, closedAt: 0 });
+  }
+
+  // The overlay is going (Esc, a jump, a click outside): forget its id so Cmd+P reopens it.
+  close() {
+    if (!this.goTo) return;
+    const cur = shared(GOTO_KEY);
+    const id = props()?.overlay;
+    if (cur?.id && (!id || cur.id === id)) setShared(GOTO_KEY, { id: null, closedAt: Date.now() });
   }
 
   measure(cx) {
@@ -274,6 +362,7 @@ export default class StudioTabs extends View {
 
   render(cx) {
     const t = theme();
+    if (this.goTo) return this.goTo.render(t);
     if (this.menu) return this.renderMenu(t);
     const space = spaces().find(p => p.active);
     const shown = space?.tabs ?? [];

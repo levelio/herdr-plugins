@@ -1,4 +1,11 @@
 {
   "place": "none",
-  "title": "Studio tabs"
+  "title": "Studio tabs",
+  "palette": [
+    {
+      "title": "Go to tab…",
+      "command": "studio-tabs.go-to",
+      "words": "go to tab space agent search jump switch"
+    }
+  ]
 }
