@@ -6,9 +6,9 @@ A personal collection of custom **Layouts**, **Mods**, and **config** for [Herdr
 
 | Package | Type | Description |
 |---|---|---|
-| [`studio/`](./studio) | Layout | **Herdr Studio** — Project-scoped Spaces with Git worktree grouping, T3 Code–style project switcher, smart cross-project active Agents inbox with one-click Return anchor, and floating rounded tabs. |
-| [`auto-title/`](./auto-title) | Layout | **Herdr (Auto Title)** — Drop-in clone of Herdr's default `main` layout (`main-auto-title`, `sheet-side-auto`, `sheet-tabs-auto`) with OSC 7501 `report.msg` live title fallback for agents whose OSC title stays generic (e.g. `agy`). |
-| [`prefix/`](./prefix) | Mod | **Prefix** — The herdr TUI's prefix mode for the app: press `Ctrl+B`, then one key, to focus, swap, split, close, and zoom panes, switch and rename tabs and Spaces, or open the picker, Settings, and the keys dialog. Includes [`prefix/keys.json`](./prefix/keys.json). |
+| [`plugins/studio/`](./plugins/studio) | Layout | **Herdr Studio** — Project-scoped Spaces with Git worktree grouping, T3 Code–style project switcher, smart cross-project active Agents inbox with one-click Return anchor, and floating rounded tabs. |
+| [`plugins/auto-title/`](./plugins/auto-title) | Layout | **Herdr (Auto Title)** — Drop-in clone of Herdr's default `main` layout (`main-auto-title`, `sheet-side-auto`, `sheet-tabs-auto`) with OSC 7501 `report.msg` live title fallback for agents whose OSC title stays generic (e.g. `agy`). |
+| [`plugins/prefix/`](./plugins/prefix) | Mod | **Prefix** — The herdr TUI's prefix mode for the app: press `Ctrl+B`, then one key, to focus, swap, split, close, and zoom panes, switch and rename tabs and Spaces, or open the picker, Settings, and the keys dialog. Includes [`plugins/prefix/keys.json`](./plugins/prefix/keys.json). |
 | [`config/`](./config) | Config | Personal `settings.json` defaults (dark appearance, `Iosevka Nerd Font Propo` 14pt, zoom `1.1`, sounds off, and per-layout Look options). |
 
 ## Prerequisites
@@ -83,7 +83,7 @@ Useful flags:
 
 ## Notes & Gotchas
 
-- **`Ctrl+B` vs `tmux`:** `prefix/keys.json` binds `ctrl-b` in both `global` and `terminal` sections so it works even when a terminal pane is focused. If you use `tmux` inside Herdr with its default `Ctrl+B` prefix, pass `--no-keys` or rebind one of them.
+- **`Ctrl+B` vs `tmux`:** `plugins/prefix/keys.json` binds `ctrl-b` in both `global` and `terminal` sections so it works even when a terminal pane is focused. If you use `tmux` inside Herdr with its default `Ctrl+B` prefix, pass `--no-keys` or rebind one of them.
 - **Machine-local state is intentionally not synced:**
   - `studio` pinned/added project folders (`shared.json` → `studio.projects`) contain local paths; on a new machine, open Spaces in your project directories or click `+ Add project` in the project switcher.
   - `herdr-anywhere` (`add-phone` mod + `cmd-shift-m`) is machine-specific; run `herdr-anywhere install-dialog` on the new machine if you pair a phone.
@@ -101,11 +101,22 @@ Install individual packages into `~/.config/herdr-app`:
 
 Then switch layouts in Herdr (`Cmd/Ctrl+Shift+L` or `herdr-app do layout.switch --name studio`).
 
-> **Using an AI coding agent?** Point your agent at [`studio/RECIPE.md`](./studio/RECIPE.md), [`auto-title/RECIPE.md`](./auto-title/RECIPE.md), or [`prefix/RECIPE.md`](./prefix/RECIPE.md).
+> **Using an AI coding agent?** Point your agent at [`plugins/studio/RECIPE.md`](./plugins/studio/RECIPE.md), [`plugins/auto-title/RECIPE.md`](./plugins/auto-title/RECIPE.md), or [`plugins/prefix/RECIPE.md`](./plugins/prefix/RECIPE.md).
 
 ## Development Workflow
 
-This repository is structured as a Herdr monorepo: each top-level package folder (`studio/`, `auto-title/`, `prefix/`, ...) is a self-contained Layout or Mod following the official `herdr-layout` / `herdr-mod` convention.
+This repository is structured as a Herdr monorepo: every package lives in its own folder under `plugins/` (`studio/`, `auto-title/`, `prefix/`, ...) as a self-contained Layout or Mod following the official `herdr-layout` / `herdr-mod` convention. Tooling stays at the top level:
+
+```text
+herdr-plugins/
+├── plugins/          # one self-contained Layout or Mod per folder
+│   ├── studio/       # Layout: layouts/ + mods/
+│   ├── auto-title/   # Layout: layouts/ + mods/
+│   └── prefix/       # Mod: mods/ + keys.json
+├── config/           # personal settings.json, deep-merged by scripts/restore.sh
+├── scripts/          # install.sh, restore.sh, check.sh
+└── tests/            # unit tests, run by scripts/check.sh (node --test)
+```
 
 ```bash
 # Validate every mod in the repository with herdr-app check
@@ -120,9 +131,9 @@ This repository is structured as a Herdr monorepo: each top-level package folder
 
 ### Adding a New Mod or Layout
 
-1. Create a new top-level folder `<name>/`.
-2. Add `mods/<name>/` (and `layouts/<name>.json` if it is a Layout, plus `keys.json` if it needs shortcut bindings).
-3. Add `<name>/RECIPE.md`.
+1. Create a new folder `plugins/<name>/`.
+2. Add `plugins/<name>/mods/<name>/` (and `plugins/<name>/layouts/<name>.json` if it is a Layout, plus `plugins/<name>/keys.json` if it needs shortcut bindings).
+3. Add `plugins/<name>/RECIPE.md`.
 4. Run `./scripts/check.sh` to verify all mods load cleanly.
 
 ## License

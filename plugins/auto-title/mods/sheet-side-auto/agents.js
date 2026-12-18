@@ -1,102 +1,12 @@
 import { div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { agents, terminals, panes, focused, spaces, hc, run, shared, setAgentOrder, window, layoutOptions } from "herdr";
+import { loadReportTitles, syncReportTitles, resolveAgentTitle } from "./title.js";
 
 const rank = { blocked: 4, done: 3, working: 2, idle: 1 };
 const urgency = status => rank[status] ?? 0;
 const sections = { blocked: "Needs you", done: "Done", working: "Working", idle: "Idle" };
 export const groupedBySpace = () => shared("agents.sort") === "grouped";
-
-// Keep the same title rules as the shipped Agents list, plus OSC 7501 report.msg
-// fallback for agents (like Antigravity) whose OSC title is just the binary name.
-const clean = s => (s ?? "").replace(/^(?:\[ [!.] \] |[✋⏳]\uFE0F?(?=\s)|(?!(?:\p{Emoji}\uFE0F|[#*]\u20E3))[^\p{L}\p{N}\p{Ps}\p{Pi}\p{Emoji_Presentation}])+/u, "").trim();
-const REPORT_TITLES_KEY = "agent.reportTitles";
-const GENERIC_AGENT_TITLES = new Set([
-  "agy", "pi", "claude", "codex", "opencode", "omp", "gemini", "grok",
-  "hermes", "crush", "goose", "kimi", "kiro", "agent",
-]);
-
-function isPathLike(raw) {
-  return /^[~/]|^[A-Za-z]:\\/.test((raw ?? "").replace(/^[^\p{L}\p{N}~/]+/u, ""));
-}
-
-function isTelling(raw, cleaned, lead, term) {
-  if (!cleaned) return false;
-  const addr = lead?.terminal ?? lead?.address;
-  const prog = lead?.program?.name;
-  const key = lead?.program?.key;
-  const fg = term?.foreground?.name;
-  const low = cleaned.toLowerCase();
-  return (
-    cleaned !== addr &&
-    cleaned !== prog &&
-    !isPathLike(raw) &&
-    !cleaned.includes("@") &&
-    low !== key?.toLowerCase() &&
-    low !== fg?.toLowerCase() &&
-    !GENERIC_AGENT_TITLES.has(low)
-  );
-}
-
-function loadReportTitles() {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(REPORT_TITLES_KEY) ?? "{}");
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
-  } catch {}
-  return {};
-}
-
-function syncReportTitles(allTerminals, cache, persist) {
-  const byAddr = new Map();
-  let dirty = false;
-  for (const term of allTerminals) {
-    const addr = term?.address;
-    if (!addr) continue;
-    byAddr.set(addr, term);
-    if (!term.program?.agent) {
-      if (addr in cache) {
-        delete cache[addr];
-        dirty = true;
-      }
-      continue;
-    }
-    const app = term.report?.app ?? term.program?.key ?? null;
-    const pid = term.foreground?.pid ?? null;
-    let prev = cache[addr];
-    if (prev && ((pid !== null && prev.pid !== null && prev.pid !== pid) || (app && prev.app && prev.app !== app))) {
-      delete cache[addr];
-      prev = undefined;
-      dirty = true;
-    }
-    const rawMsg = term.report?.msg;
-    const msg = clean(rawMsg);
-    const msgTelling = Boolean(msg && !isPathLike(rawMsg) && !GENERIC_AGENT_TITLES.has(msg.toLowerCase()));
-    const st = term.report?.state ?? term.status;
-    if (msgTelling) {
-      if (st === "working") {
-        if (!prev || prev.title !== msg || prev.kind !== "topic" || prev.pid !== pid || prev.app !== app) {
-          cache[addr] = { pid, app, title: msg, kind: "topic" };
-          dirty = true;
-        }
-      } else if ((st === "done" || st === "idle") && (!prev || prev.kind !== "topic")) {
-        if (!prev || prev.title !== msg || prev.pid !== pid || prev.app !== app) {
-          cache[addr] = { pid, app, title: msg, kind: "fallback" };
-          dirty = true;
-        }
-      }
-    }
-  }
-  for (const addr of Object.keys(cache)) {
-    if (!byAddr.has(addr)) {
-      delete cache[addr];
-      dirty = true;
-    }
-  }
-  if (dirty && persist) {
-    try { localStorage.setItem(REPORT_TITLES_KEY, JSON.stringify(cache)); } catch {}
-  }
-  return byAddr;
-}
 
 function labelsFor(list, byAddr, reportTitles) {
   const leads = new Map();
@@ -117,8 +27,7 @@ function labelsFor(list, byAddr, reportTitles) {
     const program = lead?.program?.name;
     const addr = lead?.terminal ?? lead?.address;
     const term = addr ? byAddr?.get(addr) : null;
-    const osc = clean(lead?.title);
-    const live = isTelling(lead?.title, osc, lead, term) ? osc : (addr ? reportTitles?.[addr]?.title ?? "" : "");
+    const live = resolveAgentTitle(lead, term, reportTitles);
     const label = tab ? ((tab.name === program || !tab.named || many) && live ? live : tab.name) : live || a.title || a.program?.name || "";
     const detail = /^\d+$/.test(label) ? null : label;
     const key = JSON.stringify([a.space_name, detail]);

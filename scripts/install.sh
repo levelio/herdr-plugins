@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Install or symlink one or all packages from this repo into ~/.config/herdr-app.
+# Install or symlink one or all packages from plugins/ into ~/.config/herdr-app.
 # Usage:
-#   ./scripts/install.sh [options] [package...]
+#   ./scripts/install.sh [options] [package...]   (package = folder name under plugins/)
 # Options:
 #   --link      symlink files for direct editing (default: copy for reliable hot-reload)
 #   --no-keys   skip merging package keys.json snippets into keys.json
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PLUGINS_DIR="$REPO_ROOT/plugins"
 HERDR_HOME="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
 MODE="copy"
 APPLY_KEYS=1
@@ -36,12 +37,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ ${#packages[@]} -eq 0 ]]; then
-  for dir in "$REPO_ROOT"/*/; do
-    name="$(basename "$dir")"
-    [[ "$name" == "scripts" || "$name" == "config" || "$name" == ".git" ]] && continue
-    if [[ -d "$dir/mods" || -d "$dir/layouts" ]]; then
-      packages+=("$name")
-    fi
+  for dir in "$PLUGINS_DIR"/*/; do
+    [[ -d "$dir/mods" || -d "$dir/layouts" ]] || continue
+    packages+=("$(basename "$dir")")
   done
 fi
 
@@ -112,7 +110,7 @@ PY
 }
 
 for pkg in "${packages[@]}"; do
-  pkg_dir="$REPO_ROOT/$pkg"
+  pkg_dir="$PLUGINS_DIR/$pkg"
   if [[ ! -d "$pkg_dir" ]]; then
     echo "error: package '$pkg' not found at $pkg_dir" >&2
     exit 1

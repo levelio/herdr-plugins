@@ -52,11 +52,11 @@ A multi-project terminal workspace layout for Herdr with a T3 Code–inspired pr
 - `SpaceList.ordered()` must always run on the full unfiltered `spaces()` array before applying `studio.projectFilter`; filtering beforehand would pass shifted indices to `space.move`.
 - Project switcher toggle uses `shared("studio.picker")` together with `on_mouse_down_out` on `#studio-project-picker` because Herdr's popup backdrop dismisses on `mouse_down` before `on_click` reaches the trigger button.
 - Remote spaces rely on `git` being available on the remote machine for worktree grouping; non-Git folders fall back to `[machine, folder]` grouping.
-- On macOS, `preview.png` is not committed with personal workspaces—capture your own clean demo screenshot with `herdr-app shot studio/preview.png` before publishing.
+- On macOS, `preview.png` is not committed with personal workspaces—capture your own clean demo screenshot with `herdr-app shot plugins/studio/preview.png` before publishing.
 
 ## Done when
 
-- `herdr-app check mods/studio-side` and `herdr-app check mods/studio-tabs` both pass with exit code `0`.
+- `herdr-app check plugins/studio/mods/studio-side` and `herdr-app check plugins/studio/mods/studio-tabs` both pass with exit code `0`.
 - `herdr-app do layout.switch --name studio` succeeds and `herdr-app status` reports `"layout": "studio"` and `"errors": []`.
 - Clicking the top project switcher toggles the picker popup open and closed; selecting a project filters Spaces into flush-left 2-line cards and restores the last active space for that project.
 - Clicking a `Working` / `Done` / `Needs you` agent from another project switches to that project, focuses its pane, and displays the `Back to <project>` bar that returns both project filter and exact pane on click.
